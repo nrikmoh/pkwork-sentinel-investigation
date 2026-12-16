@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Student incident investigation using Microsoft Sentinel and Defender Advanced Hunting."
+      content="Student investigation of the PKWork incident using Microsoft Sentinel and Defender Advanced Hunting."
     />
-    <title>PKWork Files — Incident Investigation</title>
+    <title>PKWork Files — Part 1 Incident Investigation</title>
+
     <style>
       :root {
         --navy: #10233f;
@@ -17,10 +18,13 @@
         --line: #d0d5dd;
         --paper: #ffffff;
         --background: #f2f4f7;
+        --note: #eef4ff;
       }
+
       * {
         box-sizing: border-box;
       }
+
       body {
         margin: 0;
         color: var(--ink);
@@ -31,68 +35,101 @@
           "Segoe UI",
           sans-serif;
       }
+
       header {
-        background: var(--navy);
-        color: white;
         padding: 2.5rem 1rem;
+        color: white;
+        background: var(--navy);
       }
+
       header div,
       main,
       nav {
         max-width: 1100px;
         margin: auto;
       }
+
       header h1 {
         margin-bottom: 0.25rem;
       }
+
       header p {
         margin: 0.25rem 0;
       }
+
       nav {
         padding: 1rem;
       }
+
       nav a {
+        display: inline-block;
+        margin: 0.2rem 1rem 0.2rem 0;
         color: var(--blue);
-        margin-right: 1rem;
       }
+
+      nav a:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+
       main {
         padding: 0 1rem 3rem;
       }
+
       section {
+        margin: 1rem 0;
+        padding: 1.5rem;
         background: var(--paper);
         border: 1px solid var(--line);
         border-radius: 10px;
-        margin: 1rem 0;
-        padding: 1.5rem;
       }
-      h2 {
+
+      h2,
+      h3 {
         color: var(--navy);
+      }
+
+      h2 {
         margin-top: 0;
       }
+
       .status {
         font-weight: 700;
       }
-      .placeholder {
-        color: var(--muted);
-        font-style: italic;
+
+      .note {
+        padding: 1rem;
+        background: var(--note);
+        border-left: 4px solid var(--blue);
       }
+
       .table-wrap {
         overflow-x: auto;
       }
+
       table {
         width: 100%;
         border-collapse: collapse;
       }
+
       th,
       td {
-        border: 1px solid var(--line);
         padding: 0.7rem;
         text-align: left;
         vertical-align: top;
+        border: 1px solid var(--line);
       }
+
       th {
-        background: #eef4ff;
+        background: var(--note);
       }
+
+      article {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+      }
+
       pre {
         overflow-x: auto;
         padding: 1rem;
@@ -100,45 +137,74 @@
         background: #101828;
         border-radius: 8px;
       }
+
       code {
-        font-family: Consolas, monospace;
+        font-family: Consolas, "Courier New", monospace;
+        overflow-wrap: anywhere;
       }
+
+      pre code {
+        overflow-wrap: normal;
+      }
+
+      figure {
+        margin: 1rem 0;
+      }
+
       img {
         max-width: 100%;
         height: auto;
         border: 1px solid var(--line);
       }
+
+      figcaption,
       footer {
         color: var(--muted);
-        font-size: 0.9rem;
+        font-size: 0.92rem;
       }
+
+      footer {
+        padding-top: 1rem;
+      }
+
       @media print {
         body {
           background: white;
         }
+
         nav {
           display: none;
         }
-        section {
-          break-inside: avoid;
-          border: 0;
-          padding: 0.5rem 0;
-        }
+
         header {
+          padding: 1rem 0;
           color: black;
           background: white;
-          padding: 1rem 0;
+        }
+
+        section {
+          padding: 0.5rem 0;
+          border: 0;
+        }
+
+        article,
+        tr,
+        figure {
+          break-inside: avoid;
         }
       }
     </style>
   </head>
+
   <body>
     <header>
       <div>
         <h1>The PKWork Files</h1>
-        <p>Multi-stage incident investigation using Microsoft Sentinel</p>
-        <p class="status">Status: Draft — Part 1</p>
-        <p>Analyst: [Your name] · Last updated: [YYYY-MM-DD]</p>
+        <p>Part 1: Endpoint and email investigation using Microsoft Sentinel</p>
+        <p class="status">
+          Status: Part 1 documented — overall investigation ongoing
+        </p>
+        <p>Analyst: Mohsen Keshmiri · Last updated: 2026-12-16</p>
       </div>
     </header>
 
@@ -149,39 +215,60 @@
       <a href="#evidence">Evidence</a>
       <a href="#response">Response</a>
       <a href="#confidence">Confidence</a>
+      <a href="#methodology">Methodology</a>
     </nav>
 
     <main>
       <section id="summary">
         <h2>1. Incident Summary</h2>
-        <p class="placeholder">
+
+        <p>
           Analysis of endpoint and email telemetry identified a likely
           phishing-led intrusion involving the user <strong>mirage</strong> and
           host <strong>win11a</strong>. A suspicious email from
           <code>hr-notifications@pkwork-hr.com</code> contained an attachment
           named <code>report.exe</code>, failed SPF, DKIM and DMARC, was
-          classified as phishing with 92 confidence, and nevertheless received
-          an Allow action. Endpoint telemetry subsequently recorded
-          <code>report.exe</code> executing from mirage’s Downloads directory.
+          classified as phishing with a confidence value of 92, and received an
+          Allow action. Separately, endpoint telemetry recorded
+          <code>report.exe</code> executing from mirage’s Downloads directory on
+          <code>win11a</code>.
         </p>
+
         <p>
-          The observed endpoint sequence included registry Run-key persistence
-          activity, repeated LSASS credential-dumping detections, outbound
-          command-and-control activity, attempts to disable real-time
-          monitoring, document staging, and a command intended to delete volume
-          shadow copies. These findings suggest credential theft, possible
-          data-theft preparation, and possible ransomware preparation. They do
-          not yet confirm successful credential use, data exfiltration, or file
-          encryption.
+          The endpoint sequence included registry Run-key persistence activity,
+          repeated LSASS credential-dumping detections, outbound
+          command-and-control activity, commands intended to disable real-time
+          monitoring, commands consistent with document staging, and a command
+          intended to delete volume shadow copies.
+        </p>
+
+        <p>
+          These findings support credential-theft activity and raise the
+          possibility of data-theft or ransomware preparation. They do not yet
+          confirm successful credential use, data exfiltration, completed
+          shadow-copy deletion, or file encryption.
+        </p>
+
+        <p>
+          Another allowed phishing-classified message to mirage also carried
+          <code>report.exe</code>. Therefore, email is strongly supported as a
+          likely delivery path, but the current evidence does not uniquely
+          establish which message the user opened.
         </p>
       </section>
 
       <section id="timeline">
         <h2>2. Incident Timeline</h2>
-        <p>
-          Times must come from observed event fields. Do not substitute
-          ingestion time or invent precision.
+
+        <p class="note">
+          Times below are <strong>FirstBehavior</strong> values exactly as
+          displayed by the portal on <strong>2 June 2026</strong>. The timezone
+          has not been established. Other timestamp fields conflict with these
+          values, so ingestion time and raw behavior timestamps have not been
+          mixed into this timeline. The email is not assigned an invented
+          chronological position.
         </p>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -195,11 +282,88 @@
             </thead>
             <tbody>
               <tr>
-                <td>[Observed time]</td>
-                <td>[Table or product]</td>
-                <td>[Observed event]</td>
-                <td>[Careful interpretation]</td>
-                <td>[Evidence ID]</td>
+                <td>16:46:27</td>
+                <td>CrowdStrike</td>
+                <td>
+                  <code>report.exe</code> executed from mirage’s Downloads
+                  directory on <code>win11a</code>.
+                </td>
+                <td>Likely initial malicious execution.</td>
+                <td>P1-E02</td>
+              </tr>
+
+              <tr>
+                <td>16:50:15</td>
+                <td>CrowdStrike</td>
+                <td>
+                  A command configured the <code>UpdateSvc</code> HKCU Run-key
+                  value.
+                </td>
+                <td>Attempt to establish user-level persistence.</td>
+                <td>P1-E02</td>
+              </tr>
+
+              <tr>
+                <td>16:51:42</td>
+                <td>CrowdStrike</td>
+                <td>First LSASS credential-dumping detection.</td>
+                <td>
+                  Credential-theft activity; successful acquisition unknown.
+                </td>
+                <td>P1-E08</td>
+              </tr>
+
+              <tr>
+                <td>17:18:42</td>
+                <td>CrowdStrike</td>
+                <td>
+                  Outbound C2 detection involving
+                  <code>192.0.2.100:443</code>; the command line references
+                  <code>update-service-cdn.xyz</code>.
+                </td>
+                <td>Possible attacker communication channel.</td>
+                <td>P1-E02</td>
+              </tr>
+
+              <tr>
+                <td>19:54:00</td>
+                <td>CrowdStrike</td>
+                <td>First PowerShell security-tool tamper detection.</td>
+                <td>
+                  Attempt to impair real-time monitoring; success unknown.
+                </td>
+                <td>P1-E05</td>
+              </tr>
+
+              <tr>
+                <td>20:01:12</td>
+                <td>CrowdStrike</td>
+                <td>
+                  First <code>xcopy.exe</code> document-staging detection.
+                </td>
+                <td>Possible document collection or preparation.</td>
+                <td>P1-E06</td>
+              </tr>
+
+              <tr>
+                <td>20:20:24</td>
+                <td>CrowdStrike</td>
+                <td>
+                  A <code>vssadmin.exe</code> shadow-copy deletion command was
+                  detected.
+                </td>
+                <td>Possible recovery inhibition or ransomware preparation.</td>
+                <td>P1-E07</td>
+              </tr>
+
+              <tr>
+                <td>20:42:00</td>
+                <td>CrowdStrike</td>
+                <td>Last detection shown in the current Q03 sequence.</td>
+                <td>
+                  End of the reviewed telemetry, not necessarily the incident.
+                </td>
+                <td>P1-E02</td>
               </tr>
             </tbody>
           </table>
@@ -208,95 +372,556 @@
 
       <section id="scope">
         <h2>3. Scope and Key Evidence</h2>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th scope="col">Entity</th>
                 <th scope="col">Type</th>
-                <th scope="col">Role in incident</th>
-                <th scope="col">Confidence</th>
-                <th scope="col">Supporting evidence</th>
+                <th scope="col">Evidence-based role</th>
+                <th scope="col">Current confidence</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>[Validated entity]</td>
-                <td>[User, host, IP, file or resource]</td>
-                <td>[Evidence-based role]</td>
-                <td>[Confirmed / Likely / Unknown]</td>
-                <td>[Evidence ID]</td>
+                <td><code>mirage</code></td>
+                <td>User</td>
+                <td>
+                  Recipient of suspicious email and username in endpoint
+                  detections.
+                </td>
+                <td>Relevant user; account compromise not fully established</td>
+              </tr>
+
+              <tr>
+                <td><code>win11a</code> / <code>10.0.1.50</code></td>
+                <td>Host and internal IP</td>
+                <td>
+                  Host identified in the initial execution, persistence, initial
+                  C2 and Q09–Q12 records.
+                </td>
+                <td>
+                  Confirmed telemetry association; impact under investigation
+                </td>
+              </tr>
+
+              <tr>
+                <td><code>report.exe</code></td>
+                <td>Filename</td>
+                <td>
+                  Appears in endpoint and email telemetry; initial path was
+                  <code>C:\Users\mirage\Downloads\report.exe</code>.
+                </td>
+                <td>Suspicious indicator</td>
+              </tr>
+
+              <tr>
+                <td>
+                  <code>UpdateSvc</code> and
+                  <code>svchost_update.exe</code>
+                </td>
+                <td>Persistence artifacts</td>
+                <td>Run-key value name and configured target.</td>
+                <td>Attempt recorded; successful persistence unknown</td>
+              </tr>
+
+              <tr>
+                <td><code>pkwork-hr.com</code></td>
+                <td>Domain</td>
+                <td>Lookalike domain used by suspicious email senders.</td>
+                <td>Suspicious sender domain</td>
+              </tr>
+
+              <tr>
+                <td><code>198.51.100.42</code></td>
+                <td>IP address</td>
+                <td>Sender IP observed in suspicious email records.</td>
+                <td>Indicator requiring correlation; no attribution</td>
+              </tr>
+
+              <tr>
+                <td><code>update-service-cdn.xyz</code></td>
+                <td>Domain</td>
+                <td>Appears in an email URL and a C2 command line.</td>
+                <td>Requires network validation</td>
+              </tr>
+
+              <tr>
+                <td><code>192.0.2.100:443</code></td>
+                <td>Network destination</td>
+                <td>Destination recorded in the outbound C2 detection.</td>
+                <td>Recorded endpoint connection</td>
+              </tr>
+
+              <tr>
+                <td><code>C:\Temp\staging</code></td>
+                <td>Directory</td>
+                <td>
+                  Destination identified in the <code>xcopy.exe</code> commands.
+                </td>
+                <td>Intended destination; contents unknown</td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <p>
+          Other users and hosts appearing in Q05 remain candidate entities only.
+          In particular, the message to <code>psharma</code> had a Hold action
+          and does not establish that user as affected. Several endpoint records
+          also have differing dispositions that require validation.
+        </p>
       </section>
 
       <section id="evidence">
         <h2>4. Supporting Evidence</h2>
 
+        <p>
+          Each evidence item explains what the record demonstrates and what it
+          does not prove. Complete queries are retained separately in
+          <code>queries/part-1.kql</code>.
+        </p>
+
         <article>
-          <h3>P1-E01 — [Evidence title]</h3>
-          <p><strong>What it demonstrates:</strong> [Explanation]</p>
+          <h3>P1-E01 — Incident starting point</h3>
+
           <p>
-            <strong>Source and query:</strong> [Source, query reference and time
-            range]
+            <strong>Demonstrates:</strong> The Defender incident selected as the
+            starting point for this investigation.
           </p>
+
           <p>
-            <strong>Limitations:</strong> [What this evidence does not prove]
+            <strong>Limitation:</strong> Incident context alone does not prove
+            every attack stage. The underlying telemetry must be examined
+            separately.
+          </p>
+
+          <figure>
+            <img
+              src="../evidence/screenshots/P1-E01.png"
+              alt="Sanitized screenshot of the PKWork incident starting point"
+              loading="lazy"
+            />
+            <figcaption>
+              Sanitized incident evidence retained in the project repository.
+            </figcaption>
+          </figure>
+        </article>
+
+        <article>
+          <h3>P1-E02 — Endpoint detection sequence</h3>
+
+          <p>
+            <strong>Demonstrates:</strong> Q01 returned 29 rows, while Q03
+            returned 29 deduplicated detections ordered by
+            <code>FirstBehavior</code>. The detections include execution,
+            persistence, credential access, command and control, defense
+            evasion, collection and impact.
+          </p>
+
+          <p>
+            <strong>Limitation:</strong> A detection does not automatically
+            establish that the underlying attacker action completed
+            successfully. Host attribution and response outcomes must also be
+            checked in the full records.
+          </p>
+
+          <figure>
+            <img
+              src="../evidence/screenshots/P1-Q03.png"
+              alt="Sanitized compact CrowdStrike timeline ordered by FirstBehavior"
+              loading="lazy"
+            />
+            <figcaption>Q03 compact endpoint timeline.</figcaption>
+          </figure>
+
+          <p>
+            Additional screenshots:
+            <a href="../evidence/screenshots/P1-Q01.png"> Q01 broad search </a>
+            ·
+            <a href="../evidence/screenshots/P1-Q02.png">
+              Q02 full detections
+            </a>
+          </p>
+
+          <p>
+            At 16:50:15, the telemetry recorded the following persistence
+            command:
+          </p>
+
+          <pre><code>reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v UpdateSvc /t REG_SZ /d C:\Users\mirage\AppData\Local\Temp\svchost_update.exe /f</code></pre>
+
+          <p>
+            This command is presented solely as evidence. It supports an
+            attempted user-level persistence mechanism consistent with MITRE
+            ATT&amp;CK T1547.001. It does not prove that the registry value
+            remained present or that the target program ran following a later
+            logon.
           </p>
         </article>
 
-        <!-- Add a sanitized screenshot only after it is ready:
-    <figure>
-      <img src="../evidence/screenshots/part-1-email-evidence.png"
-           alt="Sanitized email record showing authentication and delivery fields">
-      <figcaption>P1-E04: Explanation of the visible evidence.</figcaption>
-    </figure>
-    -->
+        <article>
+          <h3>P1-E03 — Scoped <code>report.exe</code> pivot</h3>
 
-        <details>
-          <summary>Example Part 1 KQL evidence</summary>
-          <pre><code>CrowdStrikeDetections
-| where UserName == "mirage"
-| summarize take_any(*) by DetectionId
-| order by FirstBehavior asc</code></pre>
-        </details>
+          <p>
+            <strong>Demonstrates:</strong> Q05 returned 13 hits across endpoint
+            and email telemetry. Q06 produced the following distribution:
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Source table</th>
+                  <th scope="col">Observed hits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>CrowdStrikeDetections</code></td>
+                  <td>10</td>
+                </tr>
+                <tr>
+                  <td><code>SEG_MailGuard_CL</code></td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td><code>MailGuard365_Threats_CL</code></td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Total</th>
+                  <td><strong>13</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            These results supported a pivot from endpoint telemetry to email
+            telemetry because the filename appeared in both source types.
+          </p>
+
+          <p>
+            <strong>Limitation:</strong> A matching filename supports an
+            investigative pivot but does not independently prove identical file
+            content, successful attachment execution, or user interaction.
+          </p>
+
+          <details>
+            <summary>View the scoped KQL count query</summary>
+            <pre><code>search in (CrowdStrikeDetections, SEG_MailGuard_CL, MailGuard365_Threats_CL) "report.exe"
+| summarize Hits = count() by $table</code></pre>
+          </details>
+        </article>
+
+        <article>
+          <h3>P1-E04 — Suspicious HR email</h3>
+
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">Sender</th>
+                  <td>
+                    <code>hr-notifications@pkwork-hr.com</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Recipient</th>
+                  <td>
+                    <code>mirage@pkwork.onmicrosoft.com</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Attachment</th>
+                  <td><code>report.exe</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Authentication</th>
+                  <td>SPF Fail; DKIM Fail; DMARC Fail</td>
+                </tr>
+                <tr>
+                  <th scope="row">Verdict and confidence</th>
+                  <td>Phishing; 92</td>
+                </tr>
+                <tr>
+                  <th scope="row">Gateway action</th>
+                  <td>Allow</td>
+                </tr>
+                <tr>
+                  <th scope="row">Sender IP from Q05</th>
+                  <td><code>198.51.100.42</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">URL observed in Q05</th>
+                  <td>
+                    <code
+                      >https://update-service-cdn.xyz/download/report.exe</code
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>Demonstrates:</strong> Multiple suspicious characteristics,
+            including a lookalike sender domain, failed authentication checks, a
+            high-confidence phishing verdict, an executable attachment, and an
+            Allow action. The domain in the URL also appears in the later C2
+            command line.
+          </p>
+
+          <p>
+            <strong>Limitation:</strong> The email evidence does not prove that
+            mirage opened this message or its attachment. Another allowed
+            phishing-classified message to mirage also carried
+            <code>report.exe</code>, so the exact delivery message remains
+            uncertain.
+          </p>
+        </article>
+
+        <article>
+          <h3>P1-E05 to P1-E08 — Command-line evidence</h3>
+
+          <p class="note">
+            The commands below are quoted solely as lab evidence. A recorded
+            command or detection does not automatically prove that the intended
+            attacker action completed successfully.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Evidence</th>
+                  <th scope="col">Observed command or fragment</th>
+                  <th scope="col">What it demonstrates</th>
+                  <th scope="col">Limitation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>P1-E05</strong><br />
+                    Q09 — Defense evasion
+                  </td>
+                  <td>
+                    <code
+                      >Set-MpPreference -DisableRealtimeMonitoring $true</code
+                    >
+                  </td>
+                  <td>
+                    Three PowerShell detections containing a command intended to
+                    disable Microsoft Defender real-time monitoring.
+                  </td>
+                  <td>
+                    The first detection was Blocked and Killed. The two later
+                    records were Not Actioned and carried false_positive
+                    dispositions. Successful disabling is unconfirmed.
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <strong>P1-E06</strong><br />
+                    Q10 — Collection
+                  </td>
+                  <td>
+                    <code
+                      >xcopy "C:\Users\*\Documents\*.docx" C:\Temp\staging</code
+                    >
+                  </td>
+                  <td>
+                    Four detections containing commands consistent with
+                    collecting Word documents and staging them locally.
+                  </td>
+                  <td>
+                    Response outcomes varied. The records do not establish which
+                    files were copied or whether any data was exfiltrated.
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <strong>P1-E07</strong><br />
+                    Q11 — Impact
+                  </td>
+                  <td>
+                    <code>vssadmin.exe delete shadows /all /quiet</code>
+                  </td>
+                  <td>
+                    A command intended to delete all volume shadow copies
+                    without displaying a confirmation prompt.
+                  </td>
+                  <td>
+                    The record was Detected without a process-kill action.
+                    Completed deletion and subsequent file encryption remain
+                    unconfirmed.
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <strong>P1-E08</strong><br />
+                    Q12 — Credential access
+                  </td>
+                  <td>
+                    <code>rundll32.exe comsvcs.dll MiniDump</code>
+                  </td>
+                  <td>
+                    Seven detections labelled Credential Dumping via LSASS,
+                    indicating repeated credential-theft activity.
+                  </td>
+                  <td>
+                    Outcomes and dispositions varied. The records do not prove
+                    that a usable dump was created, credentials were recovered,
+                    or credentials were subsequently used.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>Technique interpretation</h4>
+          <ul>
+            <li>
+              <strong>Q09:</strong> Classified as T1562 — Impair Defenses.
+            </li>
+            <li>
+              <strong>Q10:</strong> Classified as T1005 — Data from Local
+              System.
+            </li>
+            <li>
+              <strong>Q11:</strong> CrowdStrike classified the detection as
+              Ransomware Behavior and mapped it to T1486 — Data Encrypted for
+              Impact. The command itself more directly describes recovery
+              inhibition, consistent with T1490 — Inhibit System Recovery. Both
+              the source classification and analyst observation are retained.
+            </li>
+            <li>
+              <strong>Q12:</strong> Classified in the detections as
+              T1003/T1003.001 — OS Credential Dumping / LSASS Memory.
+            </li>
+          </ul>
+
+          <p>
+            The full Q09–Q12 queries and their observed result counts are
+            retained in <code>queries/part-1.kql</code> and the investigation
+            log.
+          </p>
+        </article>
       </section>
 
       <section id="response">
-        <h2>5. Recommended Response</h2>
-        <p class="placeholder">
-          Complete after the investigation. Recommendations must correspond to
-          validated findings; these are recommendations only and were not
-          executed in the read-only lab.
+        <h2>5. Provisional Recommended Response</h2>
+
+        <p>
+          The following recommendations follow from the Part 1 evidence. They
+          were <strong>not executed</strong> in the read-only lab and should be
+          refined as network, identity and cloud evidence is reviewed.
         </p>
+
         <ul>
-          <li>[Containment action connected to an affected host or account]</li>
-          <li>[Credential or session action supported by identity evidence]</li>
-          <li>[Email or network control supported by validated indicators]</li>
-          <li>[Additional hunting or recovery action]</li>
+          <li>
+            <strong>Contain and preserve evidence from win11a:</strong>
+            Prioritize containment of <code>win11a</code> under the
+            organization’s incident-response procedure while preserving relevant
+            endpoint, memory and log evidence where possible.
+          </li>
+
+          <li>
+            <strong>Validate and remove unauthorized persistence:</strong>
+            Examine the <code>UpdateSvc</code> Run-key value and investigate
+            <code>svchost_update.exe</code>. Preserve evidence before removing
+            any confirmed unauthorized persistence mechanism.
+          </li>
+
+          <li>
+            <strong>Address potential credential exposure:</strong>
+            Assess mirage and other credentials accessible on
+            <code>win11a</code> for possible exposure. Reset credentials or
+            revoke sessions where supported by identity findings and the
+            organization’s response procedure.
+          </li>
+
+          <li>
+            <strong>Verify and restore security controls:</strong>
+            Check Microsoft Defender real-time protection and CrowdStrike sensor
+            health. Restore any confirmed unauthorized security configuration
+            changes and investigate gaps in visibility.
+          </li>
+
+          <li>
+            <strong>Investigate document staging:</strong>
+            Preserve and examine <code>C:\Temp\staging</code> to determine
+            whether documents were copied there. Identify potentially affected
+            data before drawing conclusions about exfiltration.
+          </li>
+
+          <li>
+            <strong>Validate network indicators before blocking:</strong>
+            Correlate <code>192.0.2.100:443</code> and
+            <code>update-service-cdn.xyz</code> with DNS, proxy and firewall
+            telemetry. Take appropriately scoped blocking action only after
+            validating the indicators and their operational impact.
+          </li>
+
+          <li>
+            <strong>Investigate and contain the email activity:</strong>
+            Search for related messages, quarantine validated malicious messages
+            according to organizational policy, and review why the gateway
+            allowed the suspicious messages.
+          </li>
+
+          <li>
+            <strong>Check recovery and impact:</strong>
+            Verify backup and shadow-copy integrity and hunt for evidence of
+            file encryption, ransom notes or other destructive activity before
+            confirming or excluding ransomware impact.
+          </li>
+
+          <li>
+            <strong>Expand the investigation:</strong>
+            Examine other users and hosts identified during the scoped search
+            and determine whether they are genuinely connected to the selected
+            incident.
+          </li>
         </ul>
       </section>
 
       <section id="confidence">
         <h2>6. Open Questions and Confidence</h2>
+
         <h3>Confirmed — directly recorded in telemetry</h3>
         <ul>
           <li>
-            The email authentication results, phishing verdict, confidence and
+            The HR email’s sender, recipient, attachment name, failed SPF, DKIM
+            and DMARC results, phishing verdict, confidence value of 92, and
             Allow action.
           </li>
           <li>
-            The recorded report.exe execution and subsequent detection sequence.
+            The recorded <code>report.exe</code> execution from mirage’s
+            Downloads directory and the subsequent endpoint detection sequence.
           </li>
           <li>
-            The persistence, credential-access, defense-evasion, collection and
+            The registry Run-key persistence command and its configured
+            <code>UpdateSvc</code> and <code>svchost_update.exe</code>
+            artifacts.
+          </li>
+          <li>
+            The credential-access, defense-evasion, document-staging and
             shadow-copy command lines.
           </li>
           <li>
-            An outbound connection detection involving 192.0.2.100 over TCP port
-            443.
+            An outbound connection detection involving
+            <code>192.0.2.100</code> over TCP port 443.
+          </li>
+          <li>
+            The differing detection outcomes and dispositions present in the
+            reviewed records.
           </li>
         </ul>
 
@@ -306,9 +931,17 @@
           <li>
             The Run-key command was intended to maintain user-level access.
           </li>
-          <li>Document staging could have preceded data theft or extortion.</li>
           <li>
-            Shadow-copy deletion could represent preparation for ransomware.
+            The PowerShell commands represented attempts to weaken security
+            monitoring.
+          </li>
+          <li>
+            The <code>xcopy.exe</code> commands represented document collection
+            or staging that could have preceded data theft or extortion.
+          </li>
+          <li>
+            The shadow-copy command could represent recovery inhibition or
+            ransomware preparation.
           </li>
         </ul>
 
@@ -318,33 +951,124 @@
           <li>
             Whether usable credentials were obtained or subsequently used.
           </li>
-          <li>Whether persistence executed following a later logon.</li>
-          <li>Whether real-time monitoring was successfully disabled.</li>
           <li>
-            Which documents were copied and whether any data was exfiltrated.
+            Whether the persistence mechanism survived or executed following a
+            later logon.
           </li>
+          <li>
+            Whether Microsoft Defender real-time monitoring was successfully
+            disabled.
+          </li>
+          <li>
+            Which documents, if any, were copied into
+            <code>C:\Temp\staging</code>.
+          </li>
+          <li>Whether any data was exfiltrated from the host.</li>
           <li>
             Whether shadow-copy deletion completed or file encryption occurred.
           </li>
+          <li>Whether additional users or hosts are genuinely affected.</li>
+          <li>Why the email gateway allowed the suspicious messages.</li>
+          <li>
+            The final attacker objective and the full organizational impact.
+          </li>
         </ul>
+
+        <p class="note">
+          These classifications may change as network, identity and cloud
+          evidence is added. An unknown outcome should not be converted into a
+          confirmed finding without supporting evidence.
+        </p>
       </section>
 
       <section id="methodology">
         <h2>Methodology and Limitations</h2>
+
+        <h3>Investigation method</h3>
         <p>
           The investigation correlated endpoint and email telemetry using scoped
-          KQL queries. Endpoint activity was ordered using event behavior time
-          rather than ingestion time. All portal work was read-only. Further
-          network, identity and cloud analysis is required before finalizing
-          incident scope.
+          KQL queries in Microsoft Sentinel and Defender Advanced Hunting. The
+          initial incident was identified by title because its numeric ID could
+          change when the lab data was reloaded.
+        </p>
+
+        <p>
+          Endpoint detections were deduplicated by <code>DetectionId</code> and
+          ordered using <code>FirstBehavior</code> rather than ingestion time. A
+          scoped cross-table search for <code>report.exe</code>
+          supported the pivot from endpoint telemetry to email telemetry. Full
+          detection records were then reviewed to obtain command lines, host
+          information, response actions and dispositions.
+        </p>
+
+        <p>
+          The investigation used the queries retained in
+          <code>queries/part-1.kql</code>. Supporting observations and open
+          questions were documented in <code>investigation-log.md</code>. All
+          portal work was read-only.
+        </p>
+
+        <h3>Timestamp limitations</h3>
+        <p>
+          The timeline uses <code>FirstBehavior</code> values exactly as
+          displayed by the portal on 2 June 2026. The timezone has not been
+          established. Other timestamp fields conflict with these values, so
+          <code>TimeGenerated</code>, raw behavior timestamps and
+          <code>FirstBehavior</code> have not been combined into one chronology.
+          The email is not assigned an invented position in the timeline.
+        </p>
+
+        <h3>Detection and host-attribution limitations</h3>
+        <p>
+          A detection records observed or suspected activity. It does not
+          automatically establish that an attacker action completed
+          successfully. Detection outcomes and dispositions varied, including
+          Detected, Blocked and Killed, Not Actioned, Killed Process,
+          true_positive and false_positive. These values were preserved rather
+          than treated as interchangeable proof of compromise.
+        </p>
+
+        <p>
+          Q03 filters by username rather than hostname. The initial execution,
+          persistence, initial C2 and all Q09–Q12 records reviewed identify
+          <code>win11a</code>, but any other Q03 record requires individual host
+          validation. Other users and hosts returned by Q05 remain candidate
+          entities until their connection to the selected incident is
+          established.
+        </p>
+
+        <h3>Indicator limitations</h3>
+        <p>
+          A matching filename supports correlation but does not independently
+          prove identical file content. The repeated SHA-256 value beginning
+          <code>e3b0c442...</code> is the well-known hash of empty input and is
+          treated as a lab-data artifact, not a reliable malware fingerprint.
+        </p>
+
+        <p>
+          The command-line reference to <code>update-service-cdn.xyz</code> and
+          the connection to <code>192.0.2.100:443</code> appear in associated
+          telemetry. Separate DNS evidence is required to confirm name
+          resolution. Lab IP addresses and domains are investigative indicators,
+          not evidence of real-world attribution or automatic authorization for
+          unrestricted blocking.
+        </p>
+
+        <h3>Remaining investigation</h3>
+        <p>
+          Part 1 documents the endpoint and email portion of the case. Further
+          network, identity and cloud analysis is required before finalizing the
+          attack path, affected scope, completed attacker outcomes and
+          organizational impact.
         </p>
       </section>
 
       <footer>
         <p>
-          Educational lab report. Sensitive evidence and unsanitized exports are
-          intentionally excluded.
+          Educational lab report by Mohsen Keshmiri. Unsanitized exports and raw
+          evidence are intentionally excluded from the published report.
         </p>
+        <p>Report status: Part 1 documented; overall investigation ongoing.</p>
       </footer>
     </main>
   </body>

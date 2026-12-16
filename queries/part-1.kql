@@ -1,66 +1,98 @@
-// PKWork Files — Part 1
-// Run one query at a time in Advanced hunting.
+// ============================================================================
+// PKWork Files - Part 1 query library
 // Workspace: sentinel-lab-main-ws
-// Time range: Last 30 days
+// Portal time range: Last 30 days
+//
+// Run one complete Q block at a time.
+// Observed counts document this student's lab run on 2026-12-16.
+// They are validation checkpoints, not universal expected results.
+// ============================================================================
 
-// Q01 — Broad endpoint search for the user mirage
+
+// Q01 - Broad endpoint search for mirage
+// Observed: 29 rows.
 search in (CrowdStrikeDetections) "mirage"
 
-// Q02 — Deduplicated endpoint detections, ordered by event behavior time
+
+// Q02 - Full deduplicated endpoint detections ordered by behavior time
 CrowdStrikeDetections
 | where UserName == "mirage"
 | summarize take_any(*) by DetectionId
 | order by FirstBehavior asc
 
-// Q03 — Compact endpoint timeline for notes and evidence review
+
+// Q03 - Compact endpoint timeline
+// Observed: 29 detections.
+// FirstBehavior is used for ordering, not TimeGenerated.
 CrowdStrikeDetections
 | where UserName == "mirage"
 | summarize take_any(Filename, Tactic, Technique, FirstBehavior) by DetectionId
 | order by FirstBehavior asc
 | project FirstBehavior, Filename, Tactic, Technique
 
-// Q04 — Intentionally broad search used by the lab to demonstrate query cost.
-// Do not use unbounded searches as normal investigative practice.
+
+// Q04 - Unscoped search lesson
+// This query demonstrated the cost of searching every table.
+// It is intentionally commented out and is not normal hunting practice.
 // search "report.exe"
 
-// Q05 — Scoped search for report.exe
+
+// Q05 - Scoped report.exe search across endpoint and email telemetry
+// Observed: 13 rows.
 search in (CrowdStrikeDetections, SEG_MailGuard_CL, MailGuard365_Threats_CL) "report.exe"
 
-// Q06 — Count scoped report.exe hits by source table
+
+// Q06 - Count report.exe hits by source table
+// Observed:
+// CrowdStrikeDetections   = 10
+// SEG_MailGuard_CL        = 2
+// MailGuard365_Threats_CL = 1
 search in (CrowdStrikeDetections, SEG_MailGuard_CL, MailGuard365_Threats_CL) "report.exe"
 | summarize Hits = count() by $table
 
-// Q07 — Email pivot for mirage
+
+// Q07 - Broad email pivot for mirage
 search in (SEG_MailGuard_CL) "mirage"
 
-// Q08 — Focused email evidence
+
+// Q08 - Focused email evidence
+// Observed: 4 rows, including clean and suspicious messages.
 search in (SEG_MailGuard_CL) "mirage"
 | project SenderAddress, RecipientAddress, AttachmentName,
           SPFResult, DKIMResult, DMARCResult,
           Action, ThreatVerdict, ThreatConfidence
 
-          // Q09 — Full defense-evasion records
+
+// Q09 - Full defense-evasion records
+// Observed: 3 detections.
+// Review the command line, hostname, response action and disposition.
 CrowdStrikeDetections
 | where UserName == "mirage"
 | where Tactic == "Defense Evasion"
 | summarize take_any(*) by DetectionId
 | order by FirstBehavior asc
 
-// Q10 — Full collection records
+
+// Q10 - Full collection records
+// Observed: 4 detections.
 CrowdStrikeDetections
 | where UserName == "mirage"
 | where Tactic == "Collection"
 | summarize take_any(*) by DetectionId
 | order by FirstBehavior asc
 
-// Q11 — Full vssadmin record
+
+// Q11 - Full vssadmin record
+// Observed: 1 detection.
 CrowdStrikeDetections
 | where UserName == "mirage"
 | where Filename == "vssadmin.exe"
 | summarize take_any(*) by DetectionId
 | order by FirstBehavior asc
 
-// Q12 — Full credential-access records
+
+// Q12 - Full credential-access records
+// Observed: 7 detections.
 CrowdStrikeDetections
 | where UserName == "mirage"
 | where Tactic == "Credential Access"
