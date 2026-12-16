@@ -1,0 +1,13 @@
+# Local raw evidence - never commit
+evidence/raw/
+
+# Sensitive / large artifacts
+*.csv
+*.zip
+.env
+*.pem
+*.key
+
+# OS noise
+.DS_Store
+Thumbs.db
