@@ -194,9 +194,228 @@
         }
       }
     </style>
+    <!-- THEME STYLES: START -->
+    <style id="pkwork-theme-styles">
+      :root {
+        color-scheme: light;
+        --pk-bg: #f5f7fb;
+        --pk-surface: #ffffff;
+        --pk-surface-alt: #eef2f7;
+        --pk-text: #172033;
+        --pk-muted: #526078;
+        --pk-border: #d4dce8;
+        --pk-link: #075db5;
+        --pk-link-hover: #003f82;
+        --pk-code-bg: #edf1f6;
+        --pk-code-text: #172033;
+        --pk-table-header: #e7edf5;
+        --pk-table-stripe: #f5f8fc;
+        --pk-button-bg: #172033;
+        --pk-button-text: #ffffff;
+        --pk-focus: #b45309;
+        --pk-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --pk-bg: #0b1120;
+        --pk-surface: #141d2e;
+        --pk-surface-alt: #1b2739;
+        --pk-text: #e5edf8;
+        --pk-muted: #b0bdd0;
+        --pk-border: #3b4a61;
+        --pk-link: #82c3ff;
+        --pk-link-hover: #b4ddff;
+        --pk-code-bg: #0b1322;
+        --pk-code-text: #e5edf8;
+        --pk-table-header: #21314a;
+        --pk-table-stripe: #182337;
+        --pk-button-bg: #82c3ff;
+        --pk-button-text: #07111f;
+        --pk-focus: #fbbf24;
+        --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme]) {
+          color-scheme: dark;
+          --pk-bg: #0b1120;
+          --pk-surface: #141d2e;
+          --pk-surface-alt: #1b2739;
+          --pk-text: #e5edf8;
+          --pk-muted: #b0bdd0;
+          --pk-border: #3b4a61;
+          --pk-link: #82c3ff;
+          --pk-link-hover: #b4ddff;
+          --pk-code-bg: #0b1322;
+          --pk-code-text: #e5edf8;
+          --pk-table-header: #21314a;
+          --pk-table-stripe: #182337;
+          --pk-button-bg: #82c3ff;
+          --pk-button-text: #07111f;
+          --pk-focus: #fbbf24;
+          --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        }
+      }
+
+      body {
+        background-color: var(--pk-bg);
+        color: var(--pk-text);
+      }
+
+      main,
+      article,
+      section,
+      header,
+      footer,
+      nav,
+      .card,
+      .panel,
+      .summary-card,
+      .evidence-card {
+        background-color: var(--pk-surface);
+        color: var(--pk-text);
+        border-color: var(--pk-border);
+      }
+
+      main,
+      article,
+      section,
+      .card,
+      .panel {
+        box-shadow: var(--pk-shadow);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p,
+      li,
+      dt,
+      dd,
+      label,
+      figcaption,
+      caption {
+        color: inherit;
+      }
+
+      p,
+      small,
+      figcaption,
+      caption {
+        color: var(--pk-muted);
+      }
+
+      a {
+        color: var(--pk-link);
+        text-decoration-thickness: 0.09em;
+        text-underline-offset: 0.15em;
+      }
+
+      a:hover {
+        color: var(--pk-link-hover);
+      }
+
+      code,
+      pre,
+      kbd,
+      samp {
+        background-color: var(--pk-code-bg);
+        color: var(--pk-code-text);
+        border-color: var(--pk-border);
+      }
+
+      pre {
+        border: 1px solid var(--pk-border);
+        padding: 0.8rem;
+        overflow-x: auto;
+      }
+
+      table {
+        background-color: var(--pk-surface);
+        color: var(--pk-text);
+        border-color: var(--pk-border);
+      }
+
+      th,
+      td {
+        color: var(--pk-text);
+        border-color: var(--pk-border);
+      }
+
+      thead th {
+        background-color: var(--pk-table-header);
+      }
+
+      tbody tr:nth-child(even) {
+        background-color: var(--pk-table-stripe);
+      }
+
+      input,
+      textarea,
+      select {
+        background-color: var(--pk-surface);
+        color: var(--pk-text);
+        border-color: var(--pk-border);
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--pk-focus);
+        outline-offset: 3px;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        margin: 0.75rem;
+        padding: 0.65rem 1rem;
+        border: 1px solid var(--pk-border);
+        border-radius: 0.45rem;
+        background-color: var(--pk-button-bg);
+        color: var(--pk-button-text);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover {
+        filter: brightness(1.1);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 3px solid var(--pk-focus);
+        outline-offset: 3px;
+      }
+
+      @media print {
+        .theme-toggle {
+          display: none;
+        }
+      }
+    </style>
+    <!-- THEME STYLES: END -->
   </head>
 
   <body>
+    <!-- THEME CONTROLS: START -->
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      type="button"
+      aria-label="Switch to dark mode"
+      aria-pressed="false"
+    >
+      Dark mode
+    </button>
+    <!-- THEME CONTROLS: END -->
     <header>
       <div>
         <h1>The PKWork Files</h1>
@@ -1063,6 +1282,1213 @@
         </p>
       </section>
 
+      <!-- PART 2 TIMELINE: START -->
+      <section id="part-2-timeline" aria-labelledby="part-2-timeline-title">
+        <h2 id="part-2-timeline-title">
+          Part 2 evidence timeline and timestamp boundaries
+        </h2>
+
+        <p>
+          The following tables preserve the timestamp fields actually returned
+          by each source. They do not constitute one validated cross-source
+          chronology. Portal timezone, source clock behavior, ingestion
+          semantics, and several raw timestamp discrepancies remain unresolved.
+        </p>
+
+        <h3>Endpoint and network observations</h3>
+        <table>
+          <caption>
+            Times displayed for the reviewed network records
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Displayed time and field</th>
+              <th scope="col">Observation</th>
+              <th scope="col">Qualification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Dec 5, 2026 7:17:50 PM<br /><code
+                  >CommonSecurityLog.TimeGenerated</code
+                >
+              </td>
+              <td>
+                One firewall alert associated <code>10.0.1.50</code> with
+                destination <code>192.0.2.100</code>, activity
+                <code>spyware</code>, and message <code>C2.Beacon.DNS</code>.
+              </td>
+              <td>
+                This was an alert, not a recorded block. It does not prove the
+                complete C2 protocol, data content, or exfiltration outcome.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Dec 5, 2026 7:18:31 PM<br /><code
+                  >CrowdStrikeDetections.TimeGenerated</code
+                >
+              </td>
+              <td>
+                Six detections were reviewed on <code>win11b</code> and
+                <code>win11d</code>.
+              </td>
+              <td>
+                Their displayed <code>FirstBehavior</code> values were June 2,
+                while nested raw timestamps used February 6. Those fields remain
+                separate and unreconciled.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Okta records</h3>
+        <p>
+          All 36 visible Okta records shared
+          <strong>Dec 5, 2026 7:15:52 PM</strong> as <code>TimeGenerated</code>.
+          The identical values prevent reconstruction of event order.
+        </p>
+        <table>
+          <caption>
+            Okta events reviewed under the shared displayed timestamp
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Recorded event</th>
+              <th scope="col">Evidence-supported finding</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>user.session.start</code></td>
+              <td>
+                A Mirage-attributed session recorded <code>PASSWORD</code> and a
+                Salesforce application target. MFA validation for that session
+                was not established.
+              </td>
+            </tr>
+            <tr>
+              <td><code>user.account.privilege.grant</code></td>
+              <td>
+                Mirage was both actor and target. The exact privilege and
+                subsequent use were not identified.
+              </td>
+            </tr>
+            <tr>
+              <td><code>system.api_token.create</code></td>
+              <td>
+                <code>Backdoor API Token</code> was recorded. Its likely purpose
+                was persistent or programmatic access, but its scope and use are
+                unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>MFA administration</td>
+              <td>
+                Mirage-attributed events targeted Priya Sharma through factor
+                deactivation, the CEO account through reset-all, and Mirage
+                through a factor update. Subsequent takeover of the other
+                accounts was not established.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>AWS records</h3>
+        <p>
+          All 47 visible AWS records shared
+          <strong>Dec 5, 2026 7:17:32 PM</strong> as <code>TimeGenerated</code>.
+          Display order and event-ID numbering do not repair that chronology
+          limitation.
+        </p>
+        <table>
+          <caption>
+            AWS activity represented by operation and response evidence
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Activity</th>
+              <th scope="col">Evidence-supported finding</th>
+              <th scope="col">Outcome boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Console authentication</td>
+              <td>
+                Explicit success responses were recorded for
+                <code>mirage</code> and twice for <code>backdoor-svc</code>. The
+                reviewed successful logins recorded <code>MFAUsed = No</code>.
+              </td>
+              <td>
+                These responses do not identify the human operator or establish
+                when the logins occurred relative to other AWS operations.
+              </td>
+            </tr>
+            <tr>
+              <td>Backdoor identity and credentials</td>
+              <td>
+                Response metadata identified <code>backdoor-svc</code>, an
+                active access-key response, and login-profile metadata.
+              </td>
+              <td>
+                The AdministratorAccess attachment request lacked response
+                evidence confirming attachment.
+              </td>
+            </tr>
+            <tr>
+              <td>Compute and network changes</td>
+              <td>
+                An unrestricted-ingress request returned <code>true</code>, and
+                a GPU-instance launch response returned five instance IDs.
+                Encoded user data referenced a remote script.
+              </td>
+              <td>
+                Reachability, instance running state, user-data modification or
+                execution, actual workload, and current state were not
+                established.
+              </td>
+            </tr>
+            <tr>
+              <td>S3 object-read requests</td>
+              <td>
+                Three requests targeted financial, employee-records, and
+                API-key-named objects in <code>corp-data-prod</code>.
+              </td>
+              <td>
+                Retrieval success, object content, and transfer outside AWS
+                remain unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>Audit-logging requests</td>
+              <td>
+                <code>StopLogging</code> and <code>DeleteTrail</code> targeted
+                <code>management-events-trail</code>.
+              </td>
+              <td>
+                Actual logging cessation, trail deletion, and evidence loss were
+                not confirmed.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>GCP provisional source-event sequence</h3>
+        <p>
+          GCP supplied a varying <code>Timestamp</code> field on October 2,
+          2026, while all visible project records shared
+          <strong>Dec 5, 2026 7:19:18 PM</strong> as <code>TimeGenerated</code>.
+          The table below uses only the GCP <code>Timestamp</code> field for a
+          provisional GCP-only sequence.
+        </p>
+        <table>
+          <caption>
+            GCP-only sequence using the displayed GCP Timestamp field
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                Oct 2, 2026<br /><code>GCPAuditLogs.Timestamp</code>
+              </th>
+              <th scope="col">Recorded activity</th>
+              <th scope="col">Qualification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2:00:05 PM</td>
+              <td>
+                Service-account creation response for
+                <code>backdoor-svc-gcp</code>.
+              </td>
+              <td>
+                Nested and top-level authentication identities differed in this
+                record.
+              </td>
+            </tr>
+            <tr>
+              <td>2:01:20 PM</td>
+              <td>Service-account-key metadata returned for that identity.</td>
+              <td>No private key material appeared in the reviewed output.</td>
+            </tr>
+            <tr>
+              <td>2:02:45 PM</td>
+              <td>
+                Returned project policy contained an Owner binding for the
+                backdoor identity.
+              </td>
+              <td>Current policy state and subsequent use remain unknown.</td>
+            </tr>
+            <tr>
+              <td>2:03:30–2:04:45 PM</td>
+              <td>
+                Unrestricted-ingress and two GPU-instance insertion records were
+                reviewed, with resource links returned.
+              </td>
+              <td>
+                Reachability, attachment, running state, and workload were not
+                established.
+              </td>
+            </tr>
+            <tr>
+              <td>2:05:30–2:06:35 PM</td>
+              <td>
+                Bucket listing recorded 42 response items; authorized reads
+                targeted financial-report and employee-PII objects.
+              </td>
+              <td>
+                The 42 items were not enumerated or downloaded by this query,
+                and object-read completion/exfiltration remains unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>2:07:50–2:08:30 PM</td>
+              <td>
+                Requests targeted the <code>export-all-logs</code> sink for
+                deletion and the <code>_Default</code> sink with
+                <code>disabled = true</code>.
+              </td>
+              <td>
+                Empty responses do not establish successful changes or logging
+                loss.
+              </td>
+            </tr>
+            <tr>
+              <td>2:09:00–2:09:15 PM</td>
+              <td>
+                Two sensitive requests by
+                <code>eve.hacker@external-domain.com</code> returned
+                <code>Permission denied</code>.
+              </td>
+              <td>
+                These were denied attempts, not successful account or IAM
+                changes.
+              </td>
+            </tr>
+            <tr>
+              <td>2:10:00 PM</td>
+              <td>
+                An authorized <code>crypto-miner-03</code> instance-insert
+                request was attributed to <code>backdoor-svc-gcp</code>.
+              </td>
+              <td>
+                The response was empty; creation, running state, credential
+                used, and workload remain unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>2:11:45 PM</td>
+              <td>
+                An authorized read targeted
+                <code>api-keys-production.json</code>.
+              </td>
+              <td>
+                Content, retrieval completion, and subsequent disclosure remain
+                unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>2:12:00 PM</td>
+              <td>
+                A TokenCreator policy request named <code>mirage</code> on the
+                <code>deploy-pipeline</code> service account.
+              </td>
+              <td>
+                The empty response does not establish successful application,
+                token creation, or impersonation.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Displayed-time comparison—not a causal sequence</h3>
+        <p>
+          On December 5, the shared Okta timestamp was followed numerically by
+          the shared AWS timestamp at 7:17:32 PM, the firewall alert at 7:17:50
+          PM, endpoint record ingestion at 7:18:31 PM, and the shared GCP
+          ingestion timestamp at 7:19:18 PM. These values come from different
+          tables and timestamp contexts. They do not prove that Okta activity
+          caused AWS, firewall, endpoint, or GCP activity.
+        </p>
+
+        <p>
+          A comprehensive chronology remains an open reporting requirement. Any
+          future reconciliation must preserve the source field, timezone,
+          ingestion-versus-event semantics, and conflicting raw dates rather
+          than selecting whichever timestamp produces the most plausible attack
+          story.
+        </p>
+      </section>
+      <!-- PART 2 TIMELINE: END -->
+      <!-- PART 2 SUPPORTING EVIDENCE: START -->
+      <section id="part-2-evidence" aria-labelledby="part-2-evidence-title">
+        <h2 id="part-2-evidence-title">Part 2 supporting evidence</h2>
+
+        <p>
+          Evidence identifiers refer to detailed entries in
+          <code>investigation-log.md</code> and runnable query blocks in
+          <code>queries/part-2.kql</code>. Portal query durations, result
+          counts, and severity displays are not attacker timestamps or measures
+          of incident impact.
+        </p>
+
+        <table>
+          <caption>
+            Network and endpoint evidence
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">Source</th>
+              <th scope="col">Observation and significance</th>
+              <th scope="col">Important limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>P2-E01</td>
+              <td>Q15 · Scoped host search</td>
+              <td>
+                The string <code>10.0.1.50</code> appeared in 29 CrowdStrike
+                records and 149 firewall records, establishing relevant endpoint
+                and network sources for the host investigation.
+              </td>
+              <td>
+                String matches do not make every record malicious or
+                independently prove compromise.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E02</td>
+              <td>Q16 · Destination and action summary</td>
+              <td>
+                The source contacted 17 allowed firewall records to
+                <code>192.0.2.100</code> with approximately 178714.3 KiB of
+                reported sent volume. Broad denied internal traffic was also
+                observed.
+              </td>
+              <td>
+                Record counts are not necessarily unique sessions. Traffic
+                content and transfer completion were not visible.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E03</td>
+              <td>Q17 · Destination breadth</td>
+              <td>
+                <code>dcount()</code> returned estimates of 124 destination
+                ports and 87 destination IPs associated with the source.
+              </td>
+              <td>
+                The query included all matching traffic, not just scanning. It
+                does not prove open ports, compromised hosts, or lateral
+                movement.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E04</td>
+              <td>Q18 · Firewall alert</td>
+              <td>
+                One alert associated the host and destination with
+                <code>spyware</code> and <code>C2.Beacon.DNS</code>,
+                corroborating concern about C2 activity.
+              </td>
+              <td>
+                The action was <code>alert</code>, not <code>deny</code> or
+                <code>block</code>. The message alone does not establish the
+                full protocol or exfiltration method.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E05</td>
+              <td>Q19 · C2 traffic summary</td>
+              <td>
+                The 17 allowed records totaled 183.0 decimal MB. One separate
+                alert record completed the 18-record destination/action
+                reconciliation.
+              </td>
+              <td>
+                <code>Activity = end</code> does not prove successful
+                exfiltration. The alert's displayed 0.0 MB was consistent with
+                rounding.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E06–E07</td>
+              <td>Q20–Q21 · Endpoint summaries</td>
+              <td>
+                Seven C2 detections were distributed between
+                <code>report.exe</code> and <code>svchost.exe</code>. The wider
+                summary contained 29 detections across execution, persistence,
+                credential access, defense evasion, collection, C2, and impact.
+              </td>
+              <td>
+                Detection counts are not unique processes, successful
+                connections, or completed attacker objectives.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <caption>
+            Identity, AWS, and GCP evidence
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">Source</th>
+              <th scope="col">Observation and significance</th>
+              <th scope="col">Important limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>P2-E08</td>
+              <td>Q22 · Cross-source map</td>
+              <td>
+                The string <code>mirage</code> appeared across endpoint,
+                network, alert, Okta, AWS, GCP, and email-security sources,
+                prompting broader investigation.
+              </td>
+              <td>
+                Source membership does not mean every platform or account was
+                compromised.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E09–E10</td>
+              <td>Q23–Q24 · Okta review</td>
+              <td>
+                Okta recorded a password-based Mirage session, privilege grant,
+                <code>Backdoor API Token</code>, and MFA administration
+                affecting Mirage, Priya Sharma, and the CEO account.
+              </td>
+              <td>
+                All timestamps were tied. MFA use during the Mirage session and
+                subsequent takeover of the other accounts remain unknown.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E11–E15</td>
+              <td>Q26–Q30 · AWS review</td>
+              <td>
+                AWS contained discovery and security-sensitive operations,
+                backdoor-user and credential response metadata, five returned
+                instance IDs, broad ingress, S3 object-read requests, and
+                logging change requests. Successful Mirage console
+                authentication was explicitly recorded without MFA use.
+              </td>
+              <td>
+                Requests without response evidence were not treated as completed
+                changes. S3 retrieval, user-data execution, cryptomining, and
+                logging loss remain unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E16–E21</td>
+              <td>Q32–Q37 · Initial GCP review</td>
+              <td>
+                GCP contained service-account and key metadata, a returned Owner
+                binding, broad ingress and GPU-instance resource links, storage
+                discovery/read activity, and logging-sink change requests.
+              </td>
+              <td>
+                Authorization decisions and resource names do not prove
+                completed infrastructure changes, cryptomining, object
+                retrieval, or logging loss.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E22–E24</td>
+              <td>Q39–Q41 · Expanded GCP review</td>
+              <td>
+                The project contained 25 visible records, including a backdoor
+                service-account-attributed <code>crypto-miner-03</code> request
+                and two explicitly denied external-principal attempts.
+              </td>
+              <td>
+                The backdoor instance response was empty. Denied attempts were
+                not successful changes or proof of a relationship with the
+                backdoor identity.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E25–E29</td>
+              <td>Q42–Q46 · Expanded AWS review</td>
+              <td>
+                The 47 visible records included two successful
+                <code>backdoor-svc</code> console logins without MFA, two failed
+                <code>eve.hacker</code> logins, deployment-like activity, and
+                contextual administrative reads.
+              </td>
+              <td>
+                Backdoor infrastructure changes were not established. Deployment
+                and other administrative identities were not automatically
+                classified as malicious or compromised.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <caption>
+            Additional-account, host, alert, and email evidence
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">Source</th>
+              <th scope="col">Observation and significance</th>
+              <th scope="col">Important limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>P2-E30</td>
+              <td>Q47 · Full Okta review</td>
+              <td>
+                The 36 visible records confirmed direct MFA-event targeting of
+                Priya Sharma and the CEO account, while adding contextual
+                identity activity for those and other accounts.
+              </td>
+              <td>
+                No reviewed record established attacker-controlled sessions or
+                takeover of either targeted account.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E31–E32</td>
+              <td>Q48–Q49 · Account source maps</td>
+              <td>
+                Searches for <code>psharma</code> and
+                <code>ceo</code> identified additional endpoint, alert, Okta,
+                and email-security evidence.
+              </td>
+              <td>
+                Record counts were not unique events or proof of account or
+                workstation compromise.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E33</td>
+              <td>Q50 · Additional endpoint detections</td>
+              <td>
+                Three detections on <code>win11b</code> involved collection,
+                <code>report.exe</code>, and security-tool tampering. Three on
+                <code>win11d</code> involved SMB, encoded PowerShell, and
+                tampering.
+              </td>
+              <td>
+                All <code>win11d</code> detections were dispositioned
+                <code>false_positive</code>. Payload success and Okta takeover
+                were not established for either account.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E34</td>
+              <td>Q52 · Security alerts</td>
+              <td>
+                Eleven alerts represented direct endpoint alerts, custom
+                execution alerts, and phishing-campaign alerts, with several
+                incident associations.
+              </td>
+              <td>
+                Alerts overlap with endpoint telemetry and are not eleven unique
+                attacks. Workflow status and compromised-entity enrichment do
+                not prove technical outcomes.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E35</td>
+              <td>Q53 · Email records</td>
+              <td>
+                Priya had one held <code>report.exe</code> message and one
+                allowed phishing message. The CEO had two allowed phishing
+                messages plus a separate clean internal message from Mirage.
+              </td>
+              <td>
+                Email exposure does not prove opening, attachment execution,
+                credential entry, account takeover, or the source of
+                <code>report.exe</code> on <code>win11b</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>P2-E36–E38</td>
+              <td>Q54B–Q56 · Host and network coverage</td>
+              <td>
+                Host-scoped review returned only the six known detections. No
+                firewall source records were found for the additional local IPs,
+                and further host references appeared only in known endpoint and
+                alert sources.
+              </td>
+              <td>
+                These results describe visible coverage, not proof of absent C2,
+                network activity, compromise, or exfiltration.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Exfiltration evidence remains bounded</h3>
+        <p>
+          The investigation has strong reason to suspect data theft because of
+          permitted endpoint traffic to a C2-associated destination and cloud
+          object-read activity targeting sensitive-looking objects. It does not
+          have evidence identifying the transmitted content, proving complete
+          retrieval, demonstrating attacker receipt, or linking the cloud
+          objects to the endpoint traffic. Those conclusions remain open.
+        </p>
+
+        <p>
+          Detailed observations, source fields, confidence qualifications, and
+          recommended next steps are maintained in the working investigation
+          log. Sanitized screenshots will be linked only after their existence
+          and publication suitability are verified.
+        </p>
+      </section>
+      <!-- PART 2 SUPPORTING EVIDENCE: END -->
+      <!-- PART 2 SCREENSHOT GALLERY: START -->
+      <section
+        id="part-2-screenshots"
+        aria-labelledby="part-2-screenshots-title"
+      >
+        <h2 id="part-2-screenshots-title">Selected Part 2 evidence captures</h2>
+
+        <p>
+          These screenshots correspond to the query results documented in the
+          investigation log. Select an image to open the full-size capture. The
+          local files were confirmed to exist; their visual content and
+          sanitization still require a final publication review.
+        </p>
+
+        <figure>
+          <a href="../evidence/screenshots/P2-E02-traffic-by-destination.png">
+            <img
+              src="../evidence/screenshots/P2-E02-traffic-by-destination.png"
+              alt="Q16 firewall traffic summary by destination and device action"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E02 — Traffic by destination and action.</strong>
+            Q16 identified 17 allowed records to <code>192.0.2.100</code> and a
+            separate alert record, together with broadly distributed denied
+            internal traffic. The displayed sent-volume field used KiB despite
+            its KB label.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a href="../evidence/screenshots/P2-E04-firewall-c2-alert.png">
+            <img
+              src="../evidence/screenshots/P2-E04-firewall-c2-alert.png"
+              alt="Q18 firewall spyware alert with C2.Beacon.DNS message"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E04 — Firewall C2 alert.</strong>
+            The alert associated <code>10.0.1.50</code> and
+            <code>192.0.2.100</code> with <code>spyware</code> and
+            <code>C2.Beacon.DNS</code>. Its action was an alert, not a confirmed
+            block or successful exfiltration outcome.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a href="../evidence/screenshots/P2-E05-c2-traffic-summary.png">
+            <img
+              src="../evidence/screenshots/P2-E05-c2-traffic-summary.png"
+              alt="Q19 allowed traffic and alert summary for destination 192.0.2.100"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E05 — Detailed C2 traffic summary.</strong>
+            Q19 reconciled 17 allowed records totaling 183.0 decimal MB and one
+            separate alert record. The traffic content and attacker receipt
+            remain unknown.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a href="../evidence/screenshots/P2-E09-okta-identity-events.png">
+            <img
+              src="../evidence/screenshots/P2-E09-okta-identity-events.png"
+              alt="Q23 Okta session privilege API token and MFA administration events"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E09 — Okta identity events.</strong>
+            The records show a password-based Mirage session, privilege grant,
+            <code>Backdoor API Token</code>, and MFA administration affecting
+            Mirage, Priya Sharma, and the CEO account. They do not establish the
+            order of those actions or takeover of the other accounts.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E12-aws-iam-cloudtrail-details.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E12-aws-iam-cloudtrail-details.png"
+              alt="Q27 AWS IAM backdoor identity and CloudTrail change details"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E12 — AWS IAM and CloudTrail details.</strong>
+            Response metadata supported creation details for
+            <code>backdoor-svc</code>, an active access-key response, and login
+            profile metadata. AdministratorAccess attachment and CloudTrail
+            changes remained outcome-unconfirmed where response evidence was
+            absent.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E15-aws-console-caller-identity.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E15-aws-console-caller-identity.png"
+              alt="Q30 successful Mirage AWS console login and caller identity"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E15 — AWS console login and caller identity.</strong>
+            AWS explicitly recorded successful Mirage console authentication
+            with
+            <code>MFAUsed = No</code>, while
+            <code>GetCallerIdentity</code> returned the Mirage IAM principal.
+            These AWS findings are separate from the Okta MFA question.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E17-gcp-service-account-iam-details.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E17-gcp-service-account-iam-details.png"
+              alt="Q33 GCP backdoor service account Owner binding and TokenCreator request"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E17 — GCP service-account and IAM details.</strong>
+            Response metadata identified <code>backdoor-svc-gcp</code> and a
+            returned project policy containing its Owner binding. The separate
+            TokenCreator request had an empty response and was not treated as a
+            confirmed policy change.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E20-gcp-storage-access-details.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E20-gcp-storage-access-details.png"
+              alt="Q36 GCP bucket listing and authorized object-read records"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E20 — GCP storage discovery and object reads.</strong>
+            The bucket-list record contained 42 response items, and three
+            authorized object-read events targeted sensitive-looking objects.
+            Complete object retrieval and transfer outside GCP were not
+            established.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E27-aws-backdoor-login-and-failed-auth.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E27-aws-backdoor-login-and-failed-auth.png"
+              alt="Q44 successful backdoor AWS console logins and failed external logins"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong
+              >P2-E27 — Backdoor AWS access and failed external logins.</strong
+            >
+            Two explicit success responses supported backdoor-svc console access
+            without recorded MFA use. Separate eve.hacker records explicitly
+            showed authentication failure and must not be counted as successful
+            access.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E33-ceo-psharma-endpoint-detections.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E33-ceo-psharma-endpoint-detections.png"
+              alt="Q50 endpoint detections associated with CEO and Priya Sharma"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E33 — Additional endpoint detections.</strong>
+            Detections on <code>win11b</code> involved collection, report.exe,
+            and security-tool tampering. The three
+            <code>win11d</code> detections were dispositioned
+            <code>false_positive</code>, so that host remains under validation
+            rather than confirmed compromised.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P2-E35-ceo-psharma-email-records.png"
+          >
+            <img
+              src="../evidence/screenshots/P2-E35-ceo-psharma-email-records.png"
+              alt="Q53 email security records for Priya Sharma and the CEO mailbox"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P2-E35 — Additional-account email exposure.</strong>
+            The records include Priya's held report.exe message and allowed
+            phishing message, two allowed CEO phishing messages, and a separate
+            clean internal message. Email exposure does not prove user
+            interaction or payload execution.
+          </figcaption>
+        </figure>
+
+        <p>
+          This is a selected gallery. The remaining query captures are retained
+          in
+          <code>evidence/screenshots/</code>, and the complete analytical
+          account is maintained in <code>investigation-log.md</code>. No
+          screenshot was created for P2-E37 because Q55 returned zero firewall
+          source records for the two additional host IPs.
+        </p>
+      </section>
+      <!-- PART 2 SCREENSHOT GALLERY: END -->
+      <!-- PART 2 CONSOLIDATED ASSESSMENT: START -->
+      <section id="part-2-consolidated" aria-labelledby="part-2-title">
+        <p>Part 2 · Q13–Q56 · Evidence review documented</p>
+        <h2 id="part-2-title">Network, identity and multi-cloud assessment</h2>
+
+        <p>
+          The reviewed telemetry supports a likely multi-stage intrusion
+          involving suspicious endpoint activity, command-and-control
+          communications, identity abuse, persistence, cloud-infrastructure
+          changes, and phishing exposure. The strongest common identity thread
+          is the likely compromise or abuse of
+          <code>mirage</code>. This assessment does not establish one human
+          operator, real-world attribution, successful exfiltration, or a
+          reconciled chronology across all telemetry sources.
+        </p>
+
+        <h3>Current confidence</h3>
+        <table>
+          <caption>
+            Assessment separated by evidence strength
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Evidence-based assessment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Confirmed telemetry</th>
+              <td>
+                <ul>
+                  <li>
+                    Firewall telemetry contains 17 allowed records and
+                    approximately 183.0 decimal MB of reported sent volume from
+                    <code>10.0.1.50</code> to <code>192.0.2.100</code>. A
+                    separate alert recorded <code>spyware</code> and
+                    <code>C2.Beacon.DNS</code>.
+                  </li>
+                  <li>
+                    Okta recorded a password-based Mirage session, a privilege
+                    grant, creation of <code>Backdoor API Token</code>, and
+                    MFA-related administration affecting Mirage, Priya Sharma,
+                    and the CEO account.
+                  </li>
+                  <li>
+                    AWS response metadata supports successful console
+                    authentication for <code>mirage</code> and
+                    <code>backdoor-svc</code>, with
+                    <code>MFAUsed = No</code> recorded for the reviewed logins.
+                  </li>
+                  <li>
+                    AWS and GCP records contain metadata for backdoor identities
+                    and credentials. GCP also returned a project policy
+                    containing an Owner binding for
+                    <code>backdoor-svc-gcp</code>.
+                  </li>
+                  <li>
+                    <code>psharma</code> and <code>ceo</code> were directly
+                    targeted by MFA-administration events and
+                    phishing-classified email.
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Likely</th>
+              <td>
+                <ul>
+                  <li>
+                    The Mirage identity was compromised or otherwise abused for
+                    unauthorized identity and cloud activity.
+                  </li>
+                  <li>
+                    Okta, AWS, and GCP artifacts are consistent with efforts to
+                    establish programmatic or persistent access.
+                  </li>
+                  <li>
+                    Network breadth and denied internal traffic from
+                    <code>10.0.1.50</code> are consistent with reconnaissance or
+                    scanning-like behavior, although they are not scan-only
+                    proof.
+                  </li>
+                  <li>
+                    Cloud compute activity raises concern about unauthorized
+                    resource abuse, potentially cryptomining, but actual
+                    workloads are unknown.
+                  </li>
+                  <li>
+                    <code>win11b</code> is a priority suspected-affected
+                    endpoint because of detections involving
+                    <code>report.exe</code>, document collection, and
+                    security-tool tampering.
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Unknown or unconfirmed</th>
+              <td>
+                <ul>
+                  <li>
+                    Successful exfiltration, transferred content, attacker
+                    receipt, and transfer completion.
+                  </li>
+                  <li>
+                    Which specific email caused the initial execution on
+                    <code>win11a</code>, or the delivery source of
+                    <code>report.exe</code> on <code>win11b</code>.
+                  </li>
+                  <li>
+                    Whether MFA was required, bypassed, or otherwise involved in
+                    the reviewed Mirage Okta session.
+                  </li>
+                  <li>
+                    Successful takeover of the Priya Sharma or CEO Okta
+                    accounts.
+                  </li>
+                  <li>
+                    Final outcomes of cloud requests that lacked supporting
+                    response metadata, actual cryptomining, and any loss of
+                    logging evidence.
+                  </li>
+                  <li>
+                    Whether deployment-related activity was authorized and
+                    whether the activity on <code>win11d</code> was
+                    incident-related; its three reviewed detections were
+                    dispositioned <code>false_positive</code>.
+                  </li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Current scope</h3>
+        <table>
+          <caption>
+            Entities and evidence requiring continued attention
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">Current scope and qualification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Priority endpoints</th>
+              <td>
+                <code>win11a</code> / <code>10.0.1.50</code> has extensive Part
+                1 detections and network evidence. <code>win11b</code> /
+                <code>10.0.1.51</code> is a priority suspected-affected
+                endpoint. Neither host's complete compromise or exfiltration
+                outcome is proven.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Host under validation</th>
+              <td>
+                <code>win11d</code> / <code>10.0.1.54</code> remains under
+                review. Its three visible detections were dispositioned
+                <code>false_positive</code>, and no additional host detections
+                or matching firewall source records were found.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Identity</th>
+              <td>
+                <code>mirage</code> is the primary suspected compromised or
+                abused identity. <code>psharma</code> and <code>ceo</code> are
+                directly in scope as targets of MFA-administration and phishing
+                activity, but their account takeover is unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">AWS</th>
+              <td>
+                Review includes IAM user <code>mirage</code>, backdoor user
+                <code>backdoor-svc</code>, its credentials and successful
+                console logins, security-group exposure, returned instance
+                identifiers, S3 object-read requests, and CloudTrail change
+                requests.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">GCP</th>
+              <td>
+                Review includes project <code>pocaas-prod-01</code>, service
+                account <code>backdoor-svc-gcp</code>, returned key metadata and
+                Owner binding, a TokenCreator policy request, firewall and
+                compute events, storage reads, and logging-sink change requests.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Contextual identities</th>
+              <td>
+                <code>aturner</code>, <code>spatel</code>, <code>jliu</code>,
+                Bob Jones, and Jane Smith are not confirmed affected accounts.
+                Deployment activity involving <code>deploy-svc</code> and
+                <code>deploy-pipeline</code> requires authorization and workflow
+                validation rather than automatic classification as malicious.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Part 2 investigative questions</h3>
+        <dl>
+          <dt>Was exfiltration successful, and what was exfiltrated?</dt>
+          <dd>
+            Successful exfiltration remains unconfirmed. The firewall evidence
+            establishes substantial allowed outbound traffic to a C2-associated
+            destination, but not its content or receipt. AWS and GCP object
+            names identify targets of read activity—not confirmed exfiltrated
+            files—and no evidence links those objects to the endpoint traffic.
+          </dd>
+
+          <dt>Was MFA involved in the Okta login?</dt>
+          <dd>
+            The reviewed Mirage session recorded <code>PASSWORD</code>, and no
+            Mirage <code>user.authentication.auth_via_mfa</code> record appeared
+            among the 36 visible Okta records. This does not establish whether
+            MFA was required, skipped, bypassed, satisfied elsewhere, or covered
+            by an existing trusted session. Separate AWS console findings
+            recorded <code>MFAUsed = No</code> and must not be conflated with
+            Okta.
+          </dd>
+
+          <dt>Why was the API token created?</dt>
+          <dd>
+            The Okta <code>Backdoor API Token</code> was likely intended to
+            provide persistent or programmatic access. Its scope, subsequent
+            use, current status, and revocation remain unknown. It is separate
+            from the AWS and GCP credentials.
+          </dd>
+
+          <dt>Were accounts other than Mirage affected?</dt>
+          <dd>
+            Priya Sharma and the CEO account were directly targeted through
+            MFA-administration events and phishing messages. Their investigation
+            scope is confirmed, but their Okta account takeover is not.
+            <code>win11b</code> is a priority suspected-affected endpoint, while
+            <code>win11d</code> remains uncertain.
+          </dd>
+        </dl>
+
+        <h3>Recommended response priorities</h3>
+        <ol>
+          <li>
+            Preserve evidence and validate current resource, identity, and
+            endpoint state through authorized incident-response procedures
+            before destructive remediation.
+          </li>
+          <li>
+            Prioritize investigation of <code>win11a</code> and
+            <code>win11b</code>; validate the false-positive-dispositioned
+            activity on <code>win11d</code> separately.
+          </li>
+          <li>
+            Review Mirage's Okta sessions, privilege grant, API token, and MFA
+            modification, together with the MFA configuration and subsequent
+            access of <code>psharma</code> and <code>ceo</code>.
+          </li>
+          <li>
+            Review AWS and GCP backdoor identities, credentials, privileges,
+            infrastructure exposure, compute resources, and logging changes.
+          </li>
+          <li>
+            Coordinate with cloud and data owners to validate object-access
+            outcomes and data sensitivity without unnecessarily opening
+            sensitive files.
+          </li>
+          <li>
+            Review handling and possible user interaction with the allowed
+            phishing messages without assuming that exposure proves payload
+            execution.
+          </li>
+        </ol>
+
+        <h3>Reporting limitations</h3>
+        <p>
+          Endpoint <code>FirstBehavior</code>, cloud <code>TimeGenerated</code>,
+          GCP <code>Timestamp</code>, alert <code>StartTime</code>, and nested
+          raw timestamps conflict across the dataset. They are retained as
+          separate field-specific observations and are not silently combined
+          into a single chronology. Detection labels, authorization decisions,
+          workflow statuses, and compromised-entity enrichment are not treated
+          as proof of successful attacker outcomes.
+        </p>
+
+        <p>
+          This report documents read-only analysis. No endpoint containment,
+          account changes, cloud remediation, email action, or logging
+          configuration changes were performed during the investigation.
+        </p>
+      </section>
+      <!-- PART 2 CONSOLIDATED ASSESSMENT: END -->
+
       <footer>
         <p>
           Educational lab report by Mohsen Keshmiri. Unsanitized exports and raw
@@ -1071,5 +2497,74 @@
         <p>Report status: Part 1 documented; overall investigation ongoing.</p>
       </footer>
     </main>
+    <!-- THEME SCRIPT: START -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var button = document.getElementById("theme-toggle");
+        var storageKey = "pkwork-report-theme";
+
+        if (!button) {
+          return;
+        }
+
+        function storedTheme() {
+          try {
+            var value = localStorage.getItem(storageKey);
+            return value === "light" || value === "dark" ? value : null;
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function saveTheme(theme) {
+          try {
+            localStorage.setItem(storageKey, theme);
+          } catch (error) {
+            // The toggle still works if browser storage is unavailable.
+          }
+        }
+
+        function systemPrefersDark() {
+          return (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+          );
+        }
+
+        function updateButton(theme) {
+          var isDark = theme === "dark";
+          button.textContent = isDark ? "Light mode" : "Dark mode";
+          button.setAttribute("aria-pressed", String(isDark));
+          button.setAttribute(
+            "aria-label",
+            isDark ? "Switch to light mode" : "Switch to dark mode",
+          );
+          button.title = isDark
+            ? "Switch to light mode"
+            : "Switch to dark mode";
+        }
+
+        function applyTheme(theme) {
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+          updateButton(theme);
+        }
+
+        var initialTheme =
+          storedTheme() || (systemPrefersDark() ? "dark" : "light");
+
+        applyTheme(initialTheme);
+
+        button.addEventListener("click", function () {
+          var nextTheme =
+            root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+
+          applyTheme(nextTheme);
+          saveTheme(nextTheme);
+        });
+      })();
+    </script>
+    <!-- THEME SCRIPT: END -->
   </body>
 </html>

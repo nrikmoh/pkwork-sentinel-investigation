@@ -1,0 +1,288 @@
+// ============================================================================
+// PKWork Files - Part 2: Network and identity investigation
+// Workspace: sentinel-lab-main-ws
+// Portal time range: Last 30 days
+//
+// Run one complete Q block at a time.
+// Record actual results rather than copying expected results into the report.
+// ============================================================================
+
+
+// Q13 - Verify that the required Part 2 sources contain data
+union
+  (CommonSecurityLog     | summarize T="CommonSecurityLog",     c=count()),
+  (CrowdStrikeDetections | summarize T="CrowdStrikeDetections", c=count()),
+  (OktaV2_CL             | summarize T="OktaV2_CL",             c=count())
+
+
+// Q14 - Unscoped search lesson from Demo 1
+// This deliberately searches every available table.
+// It may be slow or fail with "Limit the search to specific tables."
+// Run once for the lesson, then use the scoped Q15 query.
+search "10.0.1.50"
+
+
+// Q15 - Count host observations by endpoint and network source
+search in (CommonSecurityLog, CrowdStrikeDetections) "10.0.1.50"
+| summarize c=count() by $table
+
+
+// Q16 - Summarize traffic originating from win11a by destination and action
+// Connections is a record count, not necessarily a count of unique sessions.
+// KB contains sent bytes converted to KiB using 1024-byte units.
+CommonSecurityLog
+| where SourceIP == "10.0.1.50"
+| summarize Connections=count(), KB=round(sum(SentBytes)/1024.0,1)
+    by DestinationIP, DeviceAction
+| order by Connections desc
+
+// Q17 - Measure distinct destination ports and hosts in the host's traffic
+// dcount provides an estimated distinct count.
+// This includes all matching traffic, not only denied scanning activity.
+CommonSecurityLog
+| where SourceIP == "10.0.1.50"
+| summarize Ports=dcount(DestinationPort), Hosts=dcount(DestinationIP)
+
+
+// Q18 — Inspect firewall alert records associated with win11a
+CommonSecurityLog
+| where SourceIP == "10.0.1.50" and DeviceAction == "alert"
+| project TimeGenerated, DestinationIP, Activity, Message
+
+// Q19 — Summarize traffic to the suspected C2 destination
+CommonSecurityLog
+| where SourceIP == "10.0.1.50" and DestinationIP == "192.0.2.100"
+| summarize Records=count(), MB=round(sum(SentBytes)/1000000.0,1) by DeviceAction, Activity, Message
+
+// Q20 — Summarize CrowdStrike C2 detections by filename
+CrowdStrikeDetections
+| where UserName =~ "mirage"
+| where Tactic == "Command and Control"
+| summarize c=count() by Filename
+
+// Q21 — Summarize all CrowdStrike detections for mirage by tactic and filename
+CrowdStrikeDetections
+| where UserName =~ "mirage"
+| summarize c=count() by Tactic, Filename
+| order by c desc
+
+// Q22 — Identify sources containing the string mirage
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "mirage"
+| summarize Records=count() by $table
+| order by Records desc
+
+// Q23 — Inspect Okta records containing mirage
+search in (OktaV2_CL) "mirage"
+| project EventOriginalType, ActorUsername, SrcGeoCity, SrcGeoCountry, LogonMethod, SrcDvcOs, OriginalTarget
+
+// Q24 — Retrieve and order timestamps for Okta records containing mirage
+search in (OktaV2_CL) "mirage"
+| project TimeGenerated, EventOriginalType, ActorUsername, LogonMethod, SrcDvcOs, OriginalTarget
+| order by TimeGenerated asc
+
+// Q25 — Discover columns available in AWSCloudTrail
+AWSCloudTrail
+| getschema
+
+// Q26 — Inspect AWS records containing mirage
+search in (AWSCloudTrail) "mirage"
+| project TimeGenerated, EventName, EventSource, UserIdentityType, UserIdentityUserName, UserIdentityAccessKeyId, SessionMfaAuthenticated, SourceIpAddress, AWSRegion, ErrorCode, Resources
+| order by TimeGenerated asc
+
+
+// Q27 — Inspect details of AWS IAM and CloudTrail changes
+search in (AWSCloudTrail) "mirage"
+| where EventName in (
+    "CreateUser",
+    "CreateAccessKey",
+    "AttachUserPolicy",
+    "CreateLoginProfile",
+    "StopLogging",
+    "DeleteTrail"
+)
+| project AwsEventId, TimeGenerated, EventName, RequestParameters, ResponseElements, AdditionalEventData, ErrorCode, ErrorMessage
+| order by EventName asc, AwsEventId asc
+
+// Q28 — Inspect details of the three S3 GetObject records
+search in (AWSCloudTrail) "mirage"
+| where EventName == "GetObject"
+| project AwsEventId, TimeGenerated, EventName, UserIdentityUserName, UserIdentityAccessKeyId, RequestParameters, ResponseElements, AdditionalEventData, Resources, ErrorCode, ErrorMessage
+| order by AwsEventId asc
+
+// Q29 — Inspect details of AWS EC2 compute and network changes
+search in (AWSCloudTrail) "mirage"
+| where EventName in (
+    "AuthorizeSecurityGroupIngress",
+    "RunInstances",
+    "ModifyInstanceAttribute",
+    "DisassociateIamInstanceProfile"
+)
+| project AwsEventId, TimeGenerated, EventName, RequestParameters, ResponseElements, AdditionalEventData, Resources, ErrorCode, ErrorMessage
+| order by EventName asc, AwsEventId asc
+
+// Q30 — Inspect AWS console-login and caller-identity details
+search in (AWSCloudTrail) "mirage"
+| where EventName in ("ConsoleLogin", "GetCallerIdentity")
+| project AwsEventId, TimeGenerated, EventName, EventTypeName, UserIdentityType, UserIdentityUserName, UserIdentityArn, UserIdentityAccountId, UserIdentityInvokedBy, UserIdentityAccessKeyId, SessionMfaAuthenticated, SessionIssuerType, SessionIssuerArn, SessionIssuerUserName, SourceIpAddress, UserAgent, RequestParameters, ResponseElements, AdditionalEventData, ErrorCode, ErrorMessage
+| order by EventName asc, AwsEventId asc
+
+// Q31 — Discover columns available in GCPAuditLogs
+GCPAuditLogs
+| getschema
+
+// Q32 — Inspect GCP audit records containing mirage
+search in (GCPAuditLogs) "mirage"
+| project InsertId, TimeGenerated, Timestamp, ServiceName, MethodName, PrincipalEmail, GCPResourceName, GCPResourceType, ProjectId, Status, StatusMessage, Severity, AuthenticationInfo, RequestMetadata
+| order by TimeGenerated asc, InsertId asc
+
+// Q33 — Inspect GCP service-account creation, key creation, and IAM changes
+search in (GCPAuditLogs) "mirage"
+| where MethodName has "CreateServiceAccount" or MethodName has "SetIamPolicy"
+| project InsertId, TimeGenerated, Timestamp, ServiceName, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, GCPResourceName, ProjectId, Request, Response, ResourceOriginalState, Metadata, Status, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q34 — Inspect the exact GCP CreateServiceAccountKey event
+search in (GCPAuditLogs) "mirage"
+| where MethodName == "google.iam.admin.v1.CreateServiceAccountKey"
+| project InsertId, TimeGenerated, Timestamp, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, GCPResourceName, ProjectId, Request, Response, ResourceOriginalState, Metadata, Status, StatusMessage
+
+// Q35 — Inspect GCP firewall and compute-instance insertion details
+search in (GCPAuditLogs) "mirage"
+| where ServiceName == "compute.googleapis.com"
+| where MethodName in ("v1.compute.firewalls.insert", "v1.compute.instances.insert")
+| project InsertId, TimeGenerated, Timestamp, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, GCPResourceName, GCPResourceType, ProjectId, Request, Response, ResourceOriginalState, Metadata, Status, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q36 — Inspect GCP bucket-list and object-read details
+search in (GCPAuditLogs) "mirage"
+| where ServiceName == "storage.googleapis.com"
+| where MethodName in ("storage.objects.list", "storage.objects.get")
+| project InsertId, TimeGenerated, Timestamp, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, GCPResourceName, GCPResourceType, ProjectId, Request, Response, NumResponseItems, ResourceOriginalState, Metadata, Status, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q37 — Inspect GCP logging-sink deletion and update details
+// Corrected to exact method matching after `has "Sink"` returned no rows.
+search in (GCPAuditLogs) "mirage"
+| where ServiceName == "logging.googleapis.com"
+| where MethodName in (
+    "google.logging.v2.ConfigServiceV2.DeleteSink",
+    "google.logging.v2.ConfigServiceV2.UpdateSink"
+)
+| project InsertId, TimeGenerated, Timestamp, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, GCPResourceName, GCPResourceType, ProjectId, Request, Response, ResourceOriginalState, Metadata, Status, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q38 — Review GCP project activity around the provisional event window
+GCPAuditLogs
+| where ProjectId == "pocaas-prod-01"
+| where Timestamp >= datetime(2026-10-02 13:50:00)
+    and Timestamp <= datetime(2026-10-02 14:25:00)
+| project InsertId, Timestamp, TimeGenerated, ServiceName, MethodName, PrincipalEmail, GCPResourceName, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q39 — Inspect raw GCP timestamp representations before applying time-window filters
+GCPAuditLogs
+| where ProjectId == "pocaas-prod-01"
+| summarize Records=count(), FirstTimestamp=min(Timestamp), LastTimestamp=max(Timestamp), FirstGenerated=min(TimeGenerated), LastGenerated=max(TimeGenerated)
+
+// Q40 — Review all visible GCP records for pocaas-prod-01
+GCPAuditLogs
+| where ProjectId == "pocaas-prod-01"
+| project InsertId, Timestamp, TimeGenerated, ServiceName, MethodName, PrincipalEmail, GCPResourceName, StatusMessage
+| order by Timestamp asc, InsertId asc
+
+// Q41 — Inspect backdoor instance insertion and denied external-principal attempts
+GCPAuditLogs
+| where ProjectId == "pocaas-prod-01"
+| where InsertId in ("gcp-insert-0022", "gcp-insert-0020", "gcp-insert-0021")
+| project InsertId, Timestamp, TimeGenerated, ServiceName, MethodName, PrincipalEmail, AuthenticationInfo, AuthorizationInfo, RequestMetadata, GCPResourceName, GCPResourceType, ProjectId, Request, Response, ResourceOriginalState, Metadata, Status, StatusMessage, Severity
+| order by Timestamp asc, InsertId asc
+
+
+// Q42 — Check AWS record completeness beyond the mirage-only search
+AWSCloudTrail
+| summarize Records=count(),
+            MirageUserRecords=countif(UserIdentityUserName =~ "mirage"),
+            DistinctUsers=dcount(UserIdentityUserName),
+            FirstGenerated=min(TimeGenerated),
+            LastGenerated=max(TimeGenerated)
+
+            // Q43 — Review all visible AWS CloudTrail records
+AWSCloudTrail
+| project AwsEventId, TimeGenerated, EventName, EventSource, UserIdentityType, UserIdentityUserName, UserIdentityAccessKeyId, SourceIpAddress, AWSRegion, ErrorCode, ErrorMessage
+| order by EventName asc, AwsEventId asc
+
+
+// Q44 — Inspect AWS backdoor-svc activity and eve.hacker authentication attempts
+AWSCloudTrail
+| where UserIdentityUserName in ("backdoor-svc", "eve.hacker")
+| project AwsEventId, TimeGenerated, EventName, EventTypeName, UserIdentityType, UserIdentityUserName, UserIdentityArn, UserIdentityAccountId, UserIdentityInvokedBy, UserIdentityAccessKeyId, SessionMfaAuthenticated, SessionIssuerType, SessionIssuerArn, SessionIssuerUserName, SourceIpAddress, AWSRegion, UserAgent, RequestParameters, ResponseElements, AdditionalEventData, ErrorCode, ErrorMessage
+| order by UserIdentityUserName asc, EventName asc, SourceIpAddress asc
+
+// Q45 — Inspect deploy-svc role assumption, S3 activity, and EC2 operations
+AWSCloudTrail
+| where UserIdentityUserName == "deploy-svc"
+| project AwsEventId, TimeGenerated, EventName, EventSource, EventTypeName, UserIdentityType, UserIdentityUserName, UserIdentityArn, UserIdentityAccountId, UserIdentityInvokedBy, UserIdentityAccessKeyId, SessionMfaAuthenticated, SessionIssuerType, SessionIssuerArn, SessionIssuerUserName, SourceIpAddress, AWSRegion, UserAgent, RequestParameters, ResponseElements, AdditionalEventData, Resources, ErrorCode, ErrorMessage
+| order by EventName asc, AwsEventId asc
+
+// Q46 — Review Jane Smith and Bob Jones AWS authentication and administrative reads
+AWSCloudTrail
+| where UserIdentityUserName in ("jane.smith", "bob.jones")
+| project AwsEventId, TimeGenerated, EventName, EventSource, EventTypeName, UserIdentityType, UserIdentityUserName, UserIdentityArn, UserIdentityAccountId, UserIdentityAccessKeyId, SessionMfaAuthenticated, SourceIpAddress, AWSRegion, UserAgent, RequestParameters, ResponseElements, AdditionalEventData, Resources, ErrorCode, ErrorMessage
+| order by UserIdentityUserName asc, EventName asc, AwsEventId asc
+
+
+// Q47 — Review all visible Okta events for additional identity context
+OktaV2_CL
+| project TimeGenerated, EventOriginalType, ActorUsername, SrcGeoCity, SrcGeoCountry, LogonMethod, SrcDvcOs, OriginalTarget
+| order by TimeGenerated asc, EventOriginalType asc, ActorUsername asc
+
+
+// Q48 — Identify scoped evidence sources containing psharma
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "psharma"
+| summarize Records=count() by $table
+| order by Records desc
+
+// Q49 — Identify scoped evidence sources containing ceo
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "ceo"
+| summarize Records=count() by $table
+| order by Records desc
+
+// Q50 — Inspect CrowdStrike records referencing psharma or ceo
+search in (CrowdStrikeDetections) "psharma" or "ceo"
+
+// Q51 — Discover available SecurityAlert fields
+SecurityAlert
+| getschema
+
+// Q52 — Inspect SecurityAlert records referencing psharma or ceo
+search in (SecurityAlert) "psharma" or "ceo"
+| project SystemAlertId, VendorOriginalId, DisplayName, AlertName, AlertSeverity, Description, ProviderName, ProductName, ProductComponentName, AlertType, ConfidenceLevel, ConfidenceScore, IsIncident, Status, CompromisedEntity, Tactics, Techniques, SubTechniques, StartTime, EndTime, ProcessingEndTime, TimeGenerated, Entities, ExtendedProperties
+| order by StartTime asc, SystemAlertId asc
+
+// Q53 — Inspect email-security records referencing psharma or ceo
+search in (SEG_MailGuard_CL, MailGuard365_Threats_CL) "psharma" or "ceo"
+
+
+// Q54A — Identify hostname/device fields before the host-scoped review
+CrowdStrikeDetections
+| getschema
+
+// Q54B — Review all visible detections for win11b and win11d
+CrowdStrikeDetections
+| extend HostName = tostring(HostInfo.hostname)
+| where HostName in ("win11b", "win11d")
+| project DetectionId, HostName, tostring(HostInfo.local_ip), FirstBehavior, TimeGenerated,
+    UserName, Tactic, Technique, Filename, Cmdline,
+    PatternDispositionDescription, Status, SeverityName, Confidence
+| order by HostName asc, FirstBehavior asc, DetectionId asc
+
+// Q55 — Check firewall telemetry for win11b and win11d source IPs
+CommonSecurityLog
+| where SourceIP in ("10.0.1.51", "10.0.1.54")
+| summarize Records=count(), KB=round(sum(SentBytes)/1024.0,1) by SourceIP, DestinationIP, DeviceAction
+| order by SourceIP asc, Records desc
+
+// Q56 — Discover additional scoped references to the two additional hosts
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "win11b" or "win11d" or "10.0.1.51" or "10.0.1.54"
+| summarize Records=count() by $table
+| order by Records desc
