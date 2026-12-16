@@ -164,3 +164,116 @@ whether file encryption occurred.
 - Detection status and disposition must be reviewed. A detection labelled
   false_positive should not automatically be reported as confirmed malicious
   activity.
+
+## Part 1 homework — completed answers
+
+### 1. Did the attacker try to maintain access?
+
+Yes. At 16:50:15, endpoint telemetry recorded reg.exe executing a command
+intended to create the UpdateSvc value under mirage's HKCU registry Run key.
+The configured target was:
+
+C:\Users\mirage\AppData\Local\Temp\svchost_update.exe
+
+A program configured in this Run key can start when the user signs in. This is
+consistent with MITRE ATT&CK T1547.001, Registry Run Keys / Startup Folder.
+
+The evidence supports an attempt to establish user-level persistence. It does
+not establish that the registry value remained present or that the target
+program subsequently executed after another logon.
+
+Evidence: Q02/Q03 and the full persistence record in Q05; P1-E02.
+
+### 2. Did the attacker try to avoid detection?
+
+Yes. Q09 returned three PowerShell detections on win11a containing the command:
+
+Set-MpPreference -DisableRealtimeMonitoring $true
+
+The command is intended to disable Microsoft Defender real-time monitoring.
+If successful, this could reduce antivirus detection and prevention, allowing
+subsequent malicious activity to proceed with less visibility.
+
+The first detection, at 19:54:00, was labelled Blocked and Killed. The two
+later detections were Not Actioned and currently carry false_positive
+dispositions. Consequently, the records support security-tool tampering
+activity, but they do not prove that real-time monitoring was successfully
+disabled. Continued CrowdStrike telemetry also means we cannot claim that all
+security monitoring was lost.
+
+Evidence: Q09; P1-E05. MITRE ATT&CK: T1562, Impair Defenses.
+
+### 3. Is there evidence of data being gathered or prepared?
+
+Yes. Q10 returned four xcopy.exe detections on win11a containing the command:
+
+xcopy "C:\Users\*\Documents\*.docx" C:\Temp\staging
+
+The command targets Word documents across user Documents folders and identifies
+C:\Temp\staging as the destination. This is consistent with document collection
+and local staging. Targeting documents across user profiles suggests an
+interest in data beyond a single document.
+
+One detection was Blocked and Killed; the remaining outcomes included Detected
+and Not Actioned. These command-line records do not establish which files were
+successfully copied. They also do not demonstrate that information left the
+host. Collection or staging could precede exfiltration or extortion, but that
+requires separate network, file, or cloud evidence.
+
+Evidence: Q10; P1-E06. Source classification: T1005, Data from Local System.
+
+### 4. Does anything suggest a specific attack type or end goal?
+
+Yes. At 20:20:24, Q11 recorded the following command on win11a:
+
+vssadmin.exe delete shadows /all /quiet
+
+This command is intended to delete all volume shadow copies without displaying
+a confirmation prompt. Shadow copies can assist with file and system recovery.
+Removing them can inhibit recovery and is commonly associated with preparation
+for ransomware or other destructive activity.
+
+CrowdStrike classified the detection as Ransomware Behavior and mapped it to
+T1486, Data Encrypted for Impact. The command itself more directly describes
+recovery inhibition, consistent with T1490, Inhibit System Recovery. Both the
+source classification and this analyst observation should be retained.
+
+The detection was labelled Detected, with no process-kill action recorded.
+This does not by itself prove that shadow-copy deletion completed. No evidence
+of mass file encryption or a ransom note has been established in Part 1, so
+ransomware remains a strong hypothesis rather than a confirmed outcome.
+
+Evidence: Q11; P1-E07.
+
+### Additional credential-access finding
+
+Q12 returned seven detections labelled Credential Dumping via LSASS. Each
+recorded the following command-line fragment:
+
+rundll32.exe comsvcs.dll MiniDump
+
+This technique can abuse legitimate Windows components to create a process
+memory dump. CrowdStrike specifically identified the activity as LSASS
+credential dumping. LSASS memory can contain authentication material, making
+it a valuable credential-theft target.
+
+The seven detections had differing response outcomes and dispositions. They
+support repeated credential-dumping activity, but they do not prove that a
+usable dump was created, that credentials were recovered, or that any
+credentials were subsequently used.
+
+Evidence: Q12; P1-E08. MITRE ATT&CK: T1003/T1003.001, OS Credential Dumping /
+LSASS Memory, as recorded in the detections.
+
+session status:
+The combined endpoint and email evidence supports a likely phishing-led
+intrusion involving mirage and win11a. The endpoint sequence includes initial
+report.exe execution, registry Run-key persistence activity, repeated LSASS
+credential-dumping detections, outbound command-and-control activity,
+security-tool tampering, document staging, and shadow-copy deletion activity.
+
+The email evidence identifies a likely delivery path, but it does not uniquely
+establish which allowed suspicious message mirage opened. Successful credential
+theft or use, persistence after a later logon, disabling of real-time
+monitoring, completion of document staging, data exfiltration, shadow-copy
+deletion, and file encryption remain unconfirmed.

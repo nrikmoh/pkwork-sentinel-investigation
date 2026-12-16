@@ -155,9 +155,24 @@
       <section id="summary">
         <h2>1. Incident Summary</h2>
         <p class="placeholder">
-          Final draft required: explain what happened, which users and systems
-          were affected, and the apparent impact. Include only conclusions
-          supported by your investigation.
+          Analysis of endpoint and email telemetry identified a likely
+          phishing-led intrusion involving the user <strong>mirage</strong> and
+          host <strong>win11a</strong>. A suspicious email from
+          <code>hr-notifications@pkwork-hr.com</code> contained an attachment
+          named <code>report.exe</code>, failed SPF, DKIM and DMARC, was
+          classified as phishing with 92 confidence, and nevertheless received
+          an Allow action. Endpoint telemetry subsequently recorded
+          <code>report.exe</code> executing from mirage’s Downloads directory.
+        </p>
+        <p>
+          The observed endpoint sequence included registry Run-key persistence
+          activity, repeated LSASS credential-dumping detections, outbound
+          command-and-control activity, attempts to disable real-time
+          monitoring, document staging, and a command intended to delete volume
+          shadow copies. These findings suggest credential theft, possible
+          data-theft preparation, and possible ransomware preparation. They do
+          not yet confirm successful credential use, data exfiltration, or file
+          encryption.
         </p>
       </section>
 
@@ -266,19 +281,51 @@
 
       <section id="confidence">
         <h2>6. Open Questions and Confidence</h2>
-        <h3>Confirmed</h3>
-        <ul>
-          <li>[Facts directly supported by evidence]</li>
-        </ul>
-        <h3>Likely</h3>
+        <h3>Confirmed — directly recorded in telemetry</h3>
         <ul>
           <li>
-            [Conclusions strongly suggested but not conclusively established]
+            The email authentication results, phishing verdict, confidence and
+            Allow action.
+          </li>
+          <li>
+            The recorded report.exe execution and subsequent detection sequence.
+          </li>
+          <li>
+            The persistence, credential-access, defense-evasion, collection and
+            shadow-copy command lines.
+          </li>
+          <li>
+            An outbound connection detection involving 192.0.2.100 over TCP port
+            443.
           </li>
         </ul>
-        <h3>Unknown</h3>
+
+        <h3>Likely — strongly suggested but not conclusively established</h3>
         <ul>
-          <li>[Questions that cannot be answered from available telemetry]</li>
+          <li>Phishing was the delivery path for the endpoint activity.</li>
+          <li>
+            The Run-key command was intended to maintain user-level access.
+          </li>
+          <li>Document staging could have preceded data theft or extortion.</li>
+          <li>
+            Shadow-copy deletion could represent preparation for ransomware.
+          </li>
+        </ul>
+
+        <h3>Unknown — not established by the available evidence</h3>
+        <ul>
+          <li>Which allowed suspicious email, if any, mirage opened.</li>
+          <li>
+            Whether usable credentials were obtained or subsequently used.
+          </li>
+          <li>Whether persistence executed following a later logon.</li>
+          <li>Whether real-time monitoring was successfully disabled.</li>
+          <li>
+            Which documents were copied and whether any data was exfiltrated.
+          </li>
+          <li>
+            Whether shadow-copy deletion completed or file encryption occurred.
+          </li>
         </ul>
       </section>
 
