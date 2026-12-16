@@ -7,7 +7,7 @@
       name="description"
       content="Student investigation of the PKWork incident using Microsoft Sentinel and Defender Advanced Hunting."
     />
-    <title>PKWork Files — Part 1 Incident Investigation</title>
+    <title>PKWork Files — Multi-Stage Incident Investigation</title>
 
     <style>
       :root {
@@ -400,6 +400,71 @@
           display: none;
         }
       }
+      /* Contrast fixes for components defined in the original stylesheet */
+      .note {
+        background-color: var(--pk-surface-alt);
+        color: var(--pk-text);
+        border-left-color: var(--pk-link);
+      }
+
+      .note p {
+        color: var(--pk-text);
+      }
+
+      tbody th {
+        background-color: var(--pk-table-header);
+      }
+
+      /* Allow wide investigation tables to scroll on small screens */
+      @media (max-width: 760px) {
+        section {
+          padding: 1rem;
+        }
+
+        table {
+          display: block;
+          max-width: 100%;
+          overflow-x: auto;
+        }
+      }
+
+      /* Ensure usable printing even when dark mode is selected */
+      @media print {
+        html,
+        html[data-theme="dark"] {
+          color-scheme: light;
+        }
+
+        body,
+        main,
+        article,
+        section,
+        header,
+        footer,
+        nav,
+        table,
+        th,
+        td,
+        thead th,
+        tbody th,
+        tbody tr:nth-child(even),
+        .note,
+        code,
+        pre {
+          background: #ffffff !important;
+          color: #000000 !important;
+          box-shadow: none !important;
+        }
+
+        caption,
+        figcaption {
+          color: #000000 !important;
+        }
+
+        a {
+          color: #0645ad !important;
+        }
+      }
     </style>
     <!-- THEME STYLES: END -->
   </head>
@@ -419,9 +484,12 @@
     <header>
       <div>
         <h1>The PKWork Files</h1>
-        <p>Part 1: Endpoint and email investigation using Microsoft Sentinel</p>
+        <p>
+          Parts 1–4: Email, endpoint, network, identity and multi-cloud
+          investigation
+        </p>
         <p class="status">
-          Status: Part 1 documented — overall investigation ongoing
+          Status: Parts 1–4 documented — response recommendations not executed
         </p>
         <p>Analyst: Mohsen Keshmiri · Last updated: 2026-12-16</p>
       </div>
@@ -435,6 +503,11 @@
       <a href="#response">Response</a>
       <a href="#confidence">Confidence</a>
       <a href="#methodology">Methodology</a>
+      <a href="#part-2-consolidated">Part 2 assessment</a>
+      <a href="#part-2-evidence">Part 2 evidence</a>
+      <a href="#part-2-screenshots">Part 2 captures</a>
+      <a href="#part-3-cloud-validation">Part 3 cloud validation</a>
+      <a href="#part-4-final-assessment">Part 4 final assessment</a>
     </nav>
 
     <main>
@@ -1273,12 +1346,17 @@
           unrestricted blocking.
         </p>
 
-        <h3>Remaining investigation</h3>
+        <h3>Status at the end of Part 1</h3>
         <p>
           Part 1 documents the endpoint and email portion of the case. Further
           network, identity and cloud analysis is required before finalizing the
           attack path, affected scope, completed attacker outcomes and
           organizational impact.
+        </p>
+        <p>
+          Parts 2–4 below document the subsequent network, identity, cloud, and
+          expanded-host investigation. Final scope and response recommendations
+          are presented in Part 4.
         </p>
       </section>
 
@@ -1664,8 +1742,9 @@
               <td>P2-E02</td>
               <td>Q16 · Destination and action summary</td>
               <td>
-                The source contacted 17 allowed firewall records to
-                <code>192.0.2.100</code> with approximately 178714.3 KiB of
+                Seventeen allowed firewall records were observed from the source
+                to
+                <code>192.0.2.100</code>, with approximately 178714.3 KiB of
                 reported sent volume. Broad denied internal traffic was also
                 observed.
               </td>
@@ -2206,7 +2285,7 @@
           reconciled chronology across all telemetry sources.
         </p>
 
-        <h3>Current confidence</h3>
+        <h3>Part 2 point-in-time confidence</h3>
         <table>
           <caption>
             Assessment separated by evidence strength
@@ -2325,7 +2404,7 @@
           </tbody>
         </table>
 
-        <h3>Current scope</h3>
+        <h3>Scope at the end of Part 2</h3>
         <table>
           <caption>
             Entities and evidence requiring continued attention
@@ -3083,7 +3162,10 @@
           Educational lab report by Mohsen Keshmiri. Unsanitized exports and raw
           evidence are intentionally excluded from the published report.
         </p>
-        <p>Report status: Part 1 documented; overall investigation ongoing.</p>
+        <p>
+          Report status: Parts 1–4 documented. Open questions and recommended
+          response actions remain explicitly identified.
+        </p>
       </footer>
     </main>
     <!-- THEME SCRIPT: START -->
