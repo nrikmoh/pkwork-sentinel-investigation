@@ -1,0 +1,65 @@
+// The PKWork Files — Part 4
+// Final scoping, hunting, incident-review, and response analysis
+// Run one complete query block at a time in Advanced Hunting.
+// Workspace: sentinel-lab-main-ws
+// Portal time range: Last 30 days
+
+// Q64 — Search later threat-email telemetry for the guide's exact domain
+search in (MailGuard365_Threats_CL) "pkwork-hr.xyz"
+
+// Q65 — Discover actual threat-email records containing the broader pkwork-hr substring
+search in (MailGuard365_Threats_CL) "pkwork-hr"
+
+// Q66 — Identify scoped evidence sources containing jliu
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "jliu"
+| summarize Records=count() by $table
+| order by Records desc
+
+// Q67 — Inspect CrowdStrike detections associated with jliu
+search in (CrowdStrikeDetections) "jliu"
+| extend HostName = tostring(HostInfo.hostname)
+| project DetectionId, HostName, LocalIP=tostring(HostInfo.local_ip),
+    FirstBehavior, TimeGenerated, UserName,
+    Tactic, Technique, Filename, Cmdline,
+    PatternDispositionDescription, Status, SeverityName, Confidence
+| order by FirstBehavior asc, HostName asc, DetectionId asc
+
+// Q68 — Inspect SecurityAlert records associated with jliu
+search in (SecurityAlert) "jliu"
+| project SystemAlertId, VendorOriginalId, DisplayName, AlertName,
+    AlertSeverity, Description, ProviderName, ProductName,
+    ProductComponentName, AlertType, ConfidenceLevel, ConfidenceScore,
+    IsIncident, Status, CompromisedEntity, Tactics, Techniques, SubTechniques,
+    StartTime, EndTime, ProcessingEndTime, TimeGenerated,
+    Entities, ExtendedProperties
+| order by StartTime asc, SystemAlertId asc
+
+// Q69 — Inspect threat-email records associated with jliu
+search in (MailGuard365_Threats_CL) "jliu"
+
+// Q70 — Review all visible detections on the three jliu-associated hosts
+CrowdStrikeDetections
+| extend HostName = tostring(HostInfo.hostname)
+| where HostName in ("it-ws01", "srv-file01", "srv-dc01")
+| project DetectionId, HostName, LocalIP=tostring(HostInfo.local_ip),
+    FirstBehavior, TimeGenerated, UserName,
+    Tactic, Technique, Filename, Cmdline,
+    PatternDispositionDescription, Status, SeverityName, Confidence
+| order by HostName asc, FirstBehavior asc, DetectionId asc
+
+// Q71 — Review firewall telemetry for the three jliu-associated host IPs
+CommonSecurityLog
+| where SourceIP in ("10.0.1.53", "10.0.0.20", "10.0.0.10")
+| summarize Records=count(), KiB=round(sum(SentBytes)/1024.0,1)
+    by SourceIP, DestinationIP, DestinationPort, DeviceAction
+| order by SourceIP asc, Records desc, DestinationIP asc
+
+
+// Q72 — Discover scoped references to the three jliu-associated hosts
+search in (CommonSecurityLog, SecurityAlert, CrowdStrikeDetections, AWSCloudTrail, GCPAuditLogs, OktaV2_CL, SEG_MailGuard_CL, MailGuard365_Threats_CL) "it-ws01" or "srv-file01" or "srv-dc01" or "10.0.1.53" or "10.0.0.20" or "10.0.0.10"
+| summarize Records=count() by $table
+| order by Records desc
+
+
+// Q73 — Inspect the single firewall record referencing a jliu-associated host
+search in (CommonSecurityLog) "it-ws01" or "srv-file01" or "srv-dc01" or "10.0.1.53" or "10.0.0.20" or "10.0.0.10"

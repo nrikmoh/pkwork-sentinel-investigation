@@ -1,0 +1,81 @@
+// The PKWork Files — Part 3
+// Cloud evidence validation and deeper analysis
+// Run one complete query block at a time in Advanced Hunting.
+// Portal workspace: sentinel-lab-main-ws
+// Portal time range: Last 30 days
+
+// Q57 — Summarize visible AWS records by identity username and identity type
+AWSCloudTrail
+| summarize Records=count() by UserIdentityUserName, UserIdentityType
+| order by Records desc, UserIdentityUserName asc
+
+// Q58 — Validate the AWS CreateUser actor and returned identity metadata
+AWSCloudTrail
+| where EventName == "CreateUser"
+| project AwsEventId, TimeGenerated, EventName,
+    ActorUser=UserIdentityUserName,
+    ActorType=UserIdentityType,
+    RequestedUser=tostring(parse_json(RequestParameters).userName),
+    ReturnedUser=tostring(parse_json(ResponseElements).user.userName),
+    ReturnedUserId=tostring(parse_json(ResponseElements).user.userId),
+    ReturnedArn=tostring(parse_json(ResponseElements).user.arn),
+    ErrorCode, ErrorMessage
+
+// Q59 — Validate the AWS AttachUserPolicy actor, target, and requested policy
+AWSCloudTrail
+| where EventName == "AttachUserPolicy"
+| project AwsEventId, TimeGenerated, EventName,
+    ActorUser=UserIdentityUserName,
+    ActorType=UserIdentityType,
+    TargetUser=tostring(parse_json(RequestParameters).userName),
+    PolicyArn=tostring(parse_json(RequestParameters).policyArn),
+    ResponseElements,
+    ErrorCode, ErrorMessage
+
+// Q60 — Validate AWS StopLogging and DeleteTrail requests and outcome evidence
+AWSCloudTrail
+| where EventName in ("StopLogging", "DeleteTrail")
+| project AwsEventId, TimeGenerated, EventName,
+    ActorUser=UserIdentityUserName,
+    ActorType=UserIdentityType,
+    TrailName=tostring(parse_json(RequestParameters).name),
+    RequestParameters,
+    ResponseElements,
+    ErrorCode, ErrorMessage
+
+// Q61 — Validate AWS security-group ingress request and response
+AWSCloudTrail
+| where EventName == "AuthorizeSecurityGroupIngress"
+| project AwsEventId, TimeGenerated, EventName,
+    ActorUser=UserIdentityUserName,
+    GroupId=tostring(parse_json(RequestParameters).groupId),
+    IpProtocol=tostring(parse_json(RequestParameters).ipPermissions.items[0].ipProtocol),
+    CidrIp=tostring(parse_json(RequestParameters).ipPermissions.items[0].ipRanges.items[0].cidrIp),
+    RequestParameters,
+    ResponseElements,
+    ErrorCode, ErrorMessage
+
+// Q62 — Validate AWS S3 GetObject actors, buckets, objects, and outcomes
+AWSCloudTrail
+| where EventName == "GetObject"
+| project AwsEventId, TimeGenerated, EventName,
+    ActorUser=UserIdentityUserName,
+    ActorArn=UserIdentityArn,
+    SourceIpAddress,
+    BucketName=tostring(parse_json(RequestParameters).bucketName),
+    ObjectKey=tostring(parse_json(RequestParameters).key),
+    ResponseElements,
+    ErrorCode, ErrorMessage
+| order by ActorUser asc, BucketName asc, ObjectKey asc, AwsEventId asc
+
+// Q63 — Validate subsequent AWS backdoor-svc authentication and discovery activity
+AWSCloudTrail
+| where UserIdentityUserName == "backdoor-svc"
+| project AwsEventId, TimeGenerated, EventName, EventTypeName,
+    UserIdentityUserName, UserIdentityArn,
+    SourceIpAddress, AWSRegion, UserAgent,
+    UserIdentityAccessKeyId, SessionMfaAuthenticated,
+    ConsoleOutcome=tostring(parse_json(ResponseElements).ConsoleLogin),
+    MFAUsed=tostring(parse_json(AdditionalEventData).MFAUsed),
+    RequestParameters, ErrorCode, ErrorMessage
+| order by EventName asc, SourceIpAddress asc

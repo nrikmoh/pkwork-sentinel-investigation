@@ -2489,6 +2489,595 @@
       </section>
       <!-- PART 2 CONSOLIDATED ASSESSMENT: END -->
 
+      <!-- PART 3 CLOUD VALIDATION: START -->
+      <section id="part-3-cloud-validation" aria-labelledby="part-3-title">
+        <p>Part 3 · Q57–Q63 · Cloud evidence validation documented</p>
+        <h2 id="part-3-title">
+          Cloud persistence, privilege and backdoor-account use
+        </h2>
+
+        <p>
+          Part 3 validated the cloud evidence collected during the broader
+          investigation. It did not repeat every AWS and GCP query or adopt the
+          practice guide’s teaching sequence as a timestamp-validated attack
+          chronology. The findings below distinguish response-supported outcomes
+          from requests whose final effects remain unknown.
+        </p>
+
+        <h3>AWS validation summary</h3>
+        <table>
+          <caption>
+            Focused AWS evidence checks completed in Part 3
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Evidence-supported finding</th>
+              <th scope="col">Outcome boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Q57 · Identity baseline</td>
+              <td>
+                Forty-seven visible AWS records were distributed across six
+                usernames, all recorded with identity type <code>IAMUser</code>.
+                No additional username or principal-type group appeared.
+              </td>
+              <td>
+                Record counts are not incident counts. A service-like username
+                does not establish whether a human or automation operated it.
+              </td>
+            </tr>
+            <tr>
+              <td>Q58 · Identity creation</td>
+              <td>
+                Mirage was the recorded <code>CreateUser</code> actor. Requested
+                and returned identity fields both named
+                <code>backdoor-svc</code>, with returned user ID and ARN
+                metadata.
+              </td>
+              <td>
+                This strongly supports returned creation metadata, not the human
+                operator’s identity, current account state, or current
+                privileges.
+              </td>
+            </tr>
+            <tr>
+              <td>Q59 · Privilege request</td>
+              <td>
+                Mirage-attributed activity requested attachment of
+                <code>AdministratorAccess</code> to <code>backdoor-svc</code>.
+              </td>
+              <td>
+                No response or independent state evidence confirmed successful
+                attachment or effective administrative privileges.
+              </td>
+            </tr>
+            <tr>
+              <td>Q60 · Logging changes</td>
+              <td>
+                <code>StopLogging</code> and <code>DeleteTrail</code> requests
+                targeted <code>management-events-trail</code>.
+              </td>
+              <td>
+                Actual logging cessation, trail deletion, visibility gaps, and
+                evidence destruction remain unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <td>Q61 · Network exposure</td>
+              <td>
+                An ingress request specified all protocols and ports from
+                <code>0.0.0.0/0</code> for <code>sg-0a1b2c3d4e5f67890</code>.
+                Its response contained <code>return = true</code>.
+              </td>
+              <td>
+                The response supports a processed authorization request.
+                Resource attachment, public reachability, connections, and
+                current rule state remain unknown. Ingress does not prove
+                exfiltration.
+              </td>
+            </tr>
+            <tr>
+              <td>Q62 · S3 object reads</td>
+              <td>
+                Three Mirage-attributed requests targeted financial,
+                employee-records, and API-key-named objects in
+                <code>corp-data-prod</code>. A separate deployment read involved
+                <code>deploy-svc</code> and a deployment-artifact bucket.
+              </td>
+              <td>
+                Object existence, retrieval success, content, external transfer,
+                and attacker receipt remain unknown. The deployment read was not
+                counted as a fourth suspicious data-theft target.
+              </td>
+            </tr>
+            <tr>
+              <td>Q63 · Backdoor use</td>
+              <td>
+                Two explicit successful console-login responses were attributed
+                to
+                <code>backdoor-svc</code>, both with <code>MFAUsed = No</code>.
+                A separate <code>DescribeInstances</code> request was also
+                attributed to the identity.
+              </td>
+              <td>
+                This supports actual backdoor-account access, not merely unused
+                persistence artifacts. Returned instance data, subsequent
+                changes, and effective administrative privileges remain unknown.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>GCP comparison</h3>
+        <p>
+          The earlier GCP investigation established a comparable pattern:
+          response metadata identified <code>backdoor-svc-gcp</code> and
+          service-account key <code>abc123def456</code>, while a returned
+          project policy contained an Owner binding for that service account.
+          Firewall and GPU-instance activity, sensitive-looking storage reads,
+          logging-sink change requests, and an instance-insert request
+          attributed directly to the backdoor identity expanded the cloud scope.
+        </p>
+
+        <p>
+          Not every GCP operation has a confirmed outcome. The TokenCreator
+          policy request and the <code>crypto-miner-03</code> insertion had
+          empty responses. Storage reads do not establish complete retrieval or
+          transfer outside GCP, and logging-sink requests do not establish
+          logging loss. GCP’s varying <code>Timestamp</code> field supports only
+          a provisional GCP-only sequence.
+        </p>
+
+        <h3>Overall cloud assessment</h3>
+        <p>
+          The combined evidence supports a likely multi-stage, multi-cloud
+          compromise involving identity abuse, persistence, privilege-expansion
+          attempts or outcomes, infrastructure exposure, compute-resource abuse
+          concerns, storage targeting, and interference with security
+          visibility. Actual backdoor-account use is strongly supported in AWS
+          and represented by attributed activity in GCP.
+        </p>
+
+        <p>
+          The evidence does not establish one human operator, real-world
+          attribution, success of every requested operation, actual
+          cryptomining, complete cloud-object retrieval, successful
+          exfiltration, logging loss, or a reconciled cross-source chronology.
+          All 47 visible AWS records share the same <code>TimeGenerated</code>,
+          so the guide’s cloud-attack sequence remains an analytical model
+          rather than a validated event order.
+        </p>
+
+        <h3>Cloud response priorities</h3>
+        <ol>
+          <li>
+            Preserve evidence and validate current cloud state before removing
+            identities, credentials, policies, infrastructure, or logs.
+          </li>
+          <li>
+            Prioritize authorized review of <code>backdoor-svc</code> and
+            <code>backdoor-svc-gcp</code>, including credentials, privileges,
+            and subsequent use.
+          </li>
+          <li>
+            Validate the AWS AdministratorAccess attachment and GCP TokenCreator
+            request rather than assuming either succeeded.
+          </li>
+          <li>
+            Review effective network exposure, compute state and workloads,
+            startup configuration, and potential resource costs.
+          </li>
+          <li>
+            Validate trail and sink state, alternate destinations, and logging
+            continuity before concluding that evidence was lost.
+          </li>
+          <li>
+            Coordinate with cloud and data owners to validate object-access
+            outcomes and sensitivity without unnecessarily opening sensitive
+            files.
+          </li>
+          <li>
+            Review deployment identities and workflows separately rather than
+            automatically classifying their activity as malicious.
+          </li>
+        </ol>
+
+        <p>
+          These are recommendations only. No cloud, identity, endpoint, logging,
+          or data-remediation actions were performed during this read-only
+          investigation.
+        </p>
+
+        <h3>Selected Part 3 evidence captures</h3>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P3-E02-aws-create-user-validation.png"
+          >
+            <img
+              src="../evidence/screenshots/P3-E02-aws-create-user-validation.png"
+              alt="Q58 AWS CreateUser actor and returned backdoor identity metadata"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P3-E02 — AWS identity-creation validation.</strong>
+            The query separates Mirage as actor from backdoor-svc as the
+            requested and returned identity.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P3-E05-aws-security-group-exposure.png"
+          >
+            <img
+              src="../evidence/screenshots/P3-E05-aws-security-group-exposure.png"
+              alt="Q61 AWS unrestricted security-group ingress request and true response"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P3-E05 — AWS security-group exposure.</strong>
+            The request covered all protocols and ports from every IPv4 source
+            and returned <code>true</code>. Actual reachability remains
+            unconfirmed.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P3-E07-aws-backdoor-usage-validation.png"
+          >
+            <img
+              src="../evidence/screenshots/P3-E07-aws-backdoor-usage-validation.png"
+              alt="Q63 successful backdoor AWS console logins and discovery request"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P3-E07 — Backdoor-account use.</strong>
+            Explicit successful console-login responses support actual use of
+            backdoor-svc. Both logins recorded no MFA use; the separate
+            discovery request does not prove infrastructure modification.
+          </figcaption>
+        </figure>
+      </section>
+      <!-- PART 3 CLOUD VALIDATION: END -->
+
+      <!-- PART 4 FINAL ASSESSMENT: START -->
+      <section id="part-4-final-assessment" aria-labelledby="part-4-title">
+        <p>Part 4 · Q64–Q73 · Final scoping and response analysis documented</p>
+        <h2 id="part-4-title">Final scoping, incident grouping and response</h2>
+
+        <p>
+          The final hunt expanded the investigation beyond the original Mirage
+          path. It confirmed additional phishing exposure, multi-host detections
+          associated with <code>jliu</code>, and a denied network connection
+          from <code>win11a</code> to <code>it-ws01</code>. These findings
+          support a unified investigation case while preserving separate attack
+          paths and confidence levels.
+        </p>
+
+        <h3>Additional phishing scope</h3>
+        <p>
+          The guide’s exact domain, <code>pkwork-hr.xyz</code>, returned no
+          records. A broader search identified two distinct messages from
+          <code>pkwork-hr-portal.xyz</code>, targeting <code>mirage</code> and
+          <code>psharma</code> with benefits and payroll lures. Both were
+          classified as phishing and allowed. Mirage was therefore not the only
+          recipient in that cluster, but message opening and attachment
+          execution remain unknown.
+        </p>
+
+        <p>
+          Separate searches found two allowed phishing messages targeting
+          <code>jliu</code>: an identity-verification lure from
+          <code>0ffice365-security.xyz</code> and a SharePoint-themed lure from
+          <code>sh4repoint-pkwork.xyz</code>. The latter domain also targeted
+          the CEO. Recurring source IPs provide useful infrastructure
+          correlations, but do not prove one campaign or operator.
+        </p>
+
+        <h3>The <code>jliu</code> multi-host hunt</h3>
+        <table>
+          <caption>
+            Evidence-based status of the three jliu-associated hosts
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Host</th>
+              <th scope="col">Observed evidence</th>
+              <th scope="col">Assessment and limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>it-ws01</code> / <code>10.0.1.53</code></td>
+              <td>
+                Eight detections involving <code>report.exe</code>, four
+                <code>xcopy</code> collection detections, and two LSASS-dumping
+                detections.
+              </td>
+              <td>
+                High-priority suspected-compromise endpoint. Successful
+                credential recovery, document exfiltration, and payload
+                objectives remain unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <td><code>srv-file01</code> / <code>10.0.0.20</code></td>
+              <td>
+                One true-positive LSASS-dumping detection, one false-positive
+                shadow-copy detection, and two false-positive SMB detections.
+              </td>
+              <td>
+                High-priority validation target because of credential-access
+                activity. Lateral movement, shadow-copy deletion, and ransomware
+                impact remain unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <td><code>srv-dc01</code> / <code>10.0.0.10</code></td>
+              <td>
+                One shadow-copy deletion detection with Blocked and Killed
+                outcome and <code>false_positive</code> disposition.
+              </td>
+              <td>
+                Sensitive host requiring validation. Domain-controller
+                compromise and ransomware impact are not established.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Host-scoped review returned only the same 13 detections and no
+          additional usernames. A firewall query for the three host source IPs
+          returned zero rows, but a broader host/IP search found one denied TCP
+          connection from
+          <code>win11a</code> / <code>mirage</code> to <code>it-ws01:615</code>.
+          This provides a network relationship between the Mirage and
+          <code>jliu</code> paths, not proof of successful connection,
+          authentication, data transfer, or lateral movement.
+        </p>
+
+        <h3>Detection and correlation assessment</h3>
+        <p>
+          Automated analytics did surface execution, credential-access,
+          lateral-movement, ransomware-behavior, and multi-host alerts for
+          <code>jliu</code>. The evidence therefore does not support a broad
+          claim that the entire <code>jliu</code> path was missed by automated
+          detection.
+        </p>
+
+        <p>
+          The defensible candidate gap is narrower: four
+          <code>xcopy</code> collection detections on <code>it-ws01</code> had
+          no explicit corresponding collection alert among the 14
+          <code>jliu</code>-containing SecurityAlert records. This may represent
+          an alert-coverage or triage gap, but host-only alerts, aggregation,
+          other analytics, and current portal coverage require validation. The
+          underlying CrowdStrike telemetry was available.
+        </p>
+
+        <h3>One investigation case, separate attack paths</h3>
+        <p>
+          A unified case remains useful because of recurring infrastructure,
+          similar tooling, alert relationships, and the denied
+          <code>win11a</code>-to-<code>it-ws01</code> connection. However,
+          automated incident grouping is not proof of one campaign or human
+          operator.
+        </p>
+
+        <table>
+          <caption>
+            Recommended incident structure
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Path</th>
+              <th scope="col">Recommended treatment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mirage / <code>win11a</code> / identity and cloud abuse</td>
+              <td>
+                Primary compromise path with strong multi-source evidence.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>jliu</code> / <code>it-ws01</code> and server-review hosts
+              </td>
+              <td>
+                Linked multi-host path with independent endpoint evidence;
+                host-to-host movement remains unproven.
+              </td>
+            </tr>
+            <tr>
+              <td>CEO / <code>win11b</code> and mailbox</td>
+              <td>
+                High-priority related path with distinct phishing lures and
+                direct Okta targeting; shared campaign ownership is unconfirmed.
+              </td>
+            </tr>
+            <tr>
+              <td><code>psharma</code> / <code>win11d</code></td>
+              <td>
+                Directly targeted path with uncertain endpoint compromise
+                because the three reviewed detections were
+                false-positive-dispositioned.
+              </td>
+            </tr>
+            <tr>
+              <td>Denied/failed <code>eve.hacker</code> attempts</td>
+              <td>
+                Separate suspicious thread with recurring infrastructure but no
+                established causal link to the backdoor identities.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Top three response priorities</h3>
+        <ol>
+          <li>
+            <strong
+              >Contain the highest-confidence endpoint and identity
+              paths.</strong
+            >
+            Prioritize containment evaluation for <code>win11a</code> and
+            <code>it-ws01</code>, with <code>win11b</code> as a high-priority
+            suspected-affected endpoint. Review and, where current compromise is
+            confirmed, revoke or reset Mirage access and associated sessions and
+            credentials. Preserve evidence first. Avoid automatically isolating
+            <code>win11d</code> or <code>srv-dc01</code> solely on
+            false-positive-dispositioned detections.
+          </li>
+          <li>
+            <strong
+              >Validate and remove unauthorized cloud persistence, then restore
+              effective controls.</strong
+            >
+            Review AWS <code>backdoor-svc</code> and GCP
+            <code>backdoor-svc-gcp</code>, their credentials, privileges, and
+            use. Validate AdministratorAccess and TokenCreator outcomes before
+            treating them as applied. Review broad ingress, compute resources,
+            Okta token and privilege/MFA changes, and CloudTrail/GCP logging
+            changes. Confirm current state and ownership before destructive
+            remediation.
+          </li>
+          <li>
+            <strong
+              >Protect potentially affected data and complete victim
+              validation.</strong
+            >
+            Validate AWS/GCP object-access outcomes and sensitivity with
+            authorized owners without unnecessarily opening files. Review
+            phishing interaction for <code>mirage</code>, <code>jliu</code>,
+            <code>psharma</code>, and <code>ceo</code>. Validate
+            <code>srv-file01</code> credential-access activity and uncertain
+            <code>srv-dc01</code> and <code>win11d</code> detections. Do not
+            claim specific files were exfiltrated without transfer evidence.
+          </li>
+        </ol>
+
+        <h3>Response risks and automation boundaries</h3>
+        <p>
+          High-impact actions can disrupt production, remove evidence, reduce
+          attacker visibility, or affect legitimate workloads. Requests with
+          empty responses, false-positive dispositions, disputed timestamps, and
+          unclear infrastructure ownership require particular caution.
+        </p>
+
+        <ul>
+          <li>
+            <strong>Lower-risk automation:</strong> enrichment, telemetry
+            collection, deduplication, evidence preservation, ticketing, analyst
+            notification, and recommended-action generation.
+          </li>
+          <li>
+            <strong>Human approval required:</strong> device isolation, identity
+            disable/reset, credential revocation, cloud-account deletion,
+            production firewall changes, instance termination, logging changes,
+            uncertain infrastructure blocking, and external or regulatory
+            notification.
+          </li>
+        </ul>
+
+        <p>
+          These are recommendations only. No containment, remediation, account,
+          endpoint, network, cloud, email, or logging changes were performed
+          during this read-only investigation.
+        </p>
+
+        <h3>Selected Part 4 evidence captures</h3>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P4-E02-hr-portal-phishing-messages.png"
+          >
+            <img
+              src="../evidence/screenshots/P4-E02-hr-portal-phishing-messages.png"
+              alt="Q65 HR-themed phishing messages targeting Mirage and Priya Sharma"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P4-E02 — Multi-recipient HR phishing cluster.</strong>
+            The same suspicious domain targeted Mirage and Priya Sharma with
+            distinct lures and attachments. Exposure does not prove interaction
+            or compromise.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a href="../evidence/screenshots/P4-E04-jliu-endpoint-detections.png">
+            <img
+              src="../evidence/screenshots/P4-E04-jliu-endpoint-detections.png"
+              alt="Q67 CrowdStrike detections associated with jliu across three hosts"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P4-E04 — <code>jliu</code> endpoint detections.</strong>
+            Thirteen detections span <code>it-ws01</code>,
+            <code>srv-file01</code>, and <code>srv-dc01</code>, with mixed
+            dispositions and outcomes that prevent treating every record as a
+            successful attacker action.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a href="../evidence/screenshots/P4-E06-jliu-phishing-messages.png">
+            <img
+              src="../evidence/screenshots/P4-E06-jliu-phishing-messages.png"
+              alt="Q69 two allowed phishing messages targeting jliu"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong>P4-E06 — <code>jliu</code> phishing exposure.</strong>
+            Two distinct phishing lures targeted the account. Neither was shown
+            to deliver <code>report.exe</code> or cause the endpoint detections.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <a
+            href="../evidence/screenshots/P4-E10-win11a-to-itws01-denied-connection.png"
+          >
+            <img
+              src="../evidence/screenshots/P4-E10-win11a-to-itws01-denied-connection.png"
+              alt="Q73 denied TCP connection from win11a to it-ws01 port 615"
+              loading="lazy"
+              style="max-width: 100%; height: auto"
+            />
+          </a>
+          <figcaption>
+            <strong
+              >P4-E10 — Denied <code>win11a</code>-to-<code>it-ws01</code>
+              connection.</strong
+            >
+            The firewall record links the two investigative paths at the network
+            level but records a deny/drop outcome, not successful lateral
+            movement.
+          </figcaption>
+        </figure>
+      </section>
+      <!-- PART 4 FINAL ASSESSMENT: END -->
+
       <footer>
         <p>
           Educational lab report by Mohsen Keshmiri. Unsanitized exports and raw
